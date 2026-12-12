@@ -20,11 +20,11 @@ _rifleCrew = ["arifle_NAF_C8NLD"];
 _rifleCrew_Mags = _rifle_Mags;
 _rifleCrew_Mags_Tr = _rifle_Mags_Tr;
 
-_rifleAttRailIR = ["acc_NAF_Colt_pointer"];
-_rifleAttRailFL = ["acc_NAF_Colt_flashlight"];
-_rifleAttMuzzle = ["muzzle_NAF_Colt_snds"];
-_rifleAttBipod = ["bipod_NAF_Colt"];
-_rifleAttScope = ["optic_NAF_Colt"];
+_rifleAttRailIR = ["naf_acc_colt_laser"];
+_rifleAttRailFL = ["naf_acc_colt_light"];
+_rifleAttMuzzle = [""];
+_rifleAttBipod = ["naf_bipod_colt_grip"];
+_rifleAttScope = ["naf_optic_aimpoint_pro"];
 
 _itemsGL = ["1Rnd_HE_Grenade_shell","1Rnd_Smoke_Grenade_shell","1Rnd_SmokeGreen_Grenade_shell","1Rnd_SmokeRed_Grenade_shell"];
 _itemsGLNVG = ["1Rnd_HE_Grenade_shell","UGL_FlareWhite_F","UGL_FlareGreen_F","UGL_FlareRed_F"];
