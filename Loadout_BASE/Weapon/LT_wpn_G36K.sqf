@@ -11,12 +11,12 @@ Reset player weapons set from mission parameters
 
 //=====================================================================================
 
-_rifle = ["arifle_G36_F"];
-_rifleGL = ["arifle_G36_GL_F"];
-_rifle_Mags	= "30Rnd_65x39_caseless_msbs_mag";
-_rifle_Mags_Tr = "30Rnd_65x39_caseless_msbs_mag_Tracer";
+_rifle = ["CUP_arifle_G36K_RIS"];
+_rifleGL = ["CUP_arifle_G36K_RIS_AG36"];
+_rifle_Mags	= "CUP_30Rnd_556x45_G36";
+_rifle_Mags_Tr = "CUP_30Rnd_TE1_Green_Tracer_556x45_G36";
 
-_rifleCrew = ["arifle_G36C_F"];
+_rifleCrew = ["CUP_arifle_G36C"];
 _rifleCrew_Mags = _rifle_Mags;
 _rifleCrew_Mags_Tr = _rifle_Mags_Tr;
 
@@ -53,8 +53,8 @@ _rifleARAttMuzzle = ["hlc_muzzle_E1_FlashHider"];
 _rifleARAttBipod = [""];
 _rifleARAttScope = ["JCA_optic_MROS_black"];
 
-_handGun = ["hgun_G17_black_F"];
-_handGun_Mags = "17Rnd_9x21_Mag";
+_handGun = ["CUP_hgun_Glock17_blk"];
+_handGun_Mags = "CUP_17Rnd_9x19_glock17";
 _handGunAttRailIR = [""];
 _handGunAttRailFL = [""];
 _handGunAttMuzzle = ["muzzle_snds_L"];

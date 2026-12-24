@@ -20,7 +20,7 @@ _rifleCrew = ["hlc_rifle_hk33a2"];
 _rifleCrew_Mags = _rifle_Mags;
 _rifleCrew_Mags_Tr = _rifle_Mags_Tr;
 
-_rifleAttRailIR = ["Aegis_acc_pointer_compact_green"];
+_rifleAttRailIR = ["ACE_acc_pointer_green"];
 _rifleAttRailFL = ["acc_flashlight"];
 _rifleAttMuzzle = ["hlc_muzzle_A1_FlashHider"];
 _rifleAttBipod = ["hlc_grip_AFG2"];
@@ -34,7 +34,7 @@ _rifleMark_Mags = "hlc_20rnd_762x51_T_G3";
 _rifleMarkAttRailIR = [""];
 _rifleMarkAttRailFL = [""];
 _rifleMarkAttMuzzle = [""];
-_rifleMarkAttBipod = ["rhsusf_acc_harris_bipod"];
+_rifleMarkAttBipod = ["bipod_01_F_blk"];
 _rifleMarkAttScope = [""];
 
 _rifleAir = ["hlc_smg_mp5k_PDW"];
@@ -53,8 +53,8 @@ _rifleARAttMuzzle = ["hlc_muzzle_A1_FlashHider"];
 _rifleARAttBipod = [""];
 _rifleARAttScope = ["JCA_optic_ARO_black"];
 
-_handGun = ["hgun_Mk26_F"];
-_handGun_Mags = "7Rnd_127x33_Mag";
+_handGun = ["CUP_hgun_Deagle"];
+_handGun_Mags = "CUP_7Rnd_50AE_Deagle";
 _handGunAttRailIR = [""];
 _handGunAttRailFL = [""];
 _handGunAttMuzzle = [""];

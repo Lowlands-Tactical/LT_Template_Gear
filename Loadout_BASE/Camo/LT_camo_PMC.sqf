@@ -13,15 +13,15 @@ Reset player weapons set from mission parameters
 
 // Define clothing that will be used
 _unif = ["U_lxWS_ION_Casual2","U_lxWS_ION_Casual3","U_lxWS_ION_Casual4","U_lxWS_ION_Casual6"];
-_vest = ["Atlas_V_OCarrierRig_blk_F","Atlas_V_OCarrierRig_Lite_blk_F","Atlas_V_OCarrierRig_Lite_alt_blk_F","V_BandollierB_blk"];
-_helm = ["H_HelmetB_black","H_HelmetSpecB_blk","H_HelmetB_light_black","H_PASGT_neckprot_black_F"];
+_vest = ["V_PlateCarrier1_blk","V_PlateCarrier2_blk","V_TacVest_blk","V_BandollierB_blk"];
+_helm = ["H_HelmetB_black","H_HelmetSpecB_blk","H_HelmetB_light_black"];
 	//Optioneel medic kleding
 _unifMedic = _unif;
 _vestMedic = _vest;
 _helmMedic = _helm;
 
 _nvgs = ["NVGogglesB_blk_F"];
-_goggles = ["G_Cigarette","G_Headset_lxWS","G_WirelessEarpiece_F","rhsusf_shemagh_od"];
+_goggles = ["G_Headset_lxWS","G_WirelessEarpiece_F","G_Bandanna_oli"];
 
 _unifCrew = ["NAF_U_GVTT_blk"];
 _vestCrew = ["NAF_V_PlateCarrier1_blk"];

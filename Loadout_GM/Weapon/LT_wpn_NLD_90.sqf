@@ -53,7 +53,7 @@ _rifleARAttMuzzle = [""];
 _rifleARAttBipod = [""];
 _rifleARAttScope = [""];
 
-_handGun = ["hgun_ACPC2_black_F"];
+_handGun = ["hgun_ACPC2_F"];
 _handGun_Mags = "9Rnd_45ACP_Mag";
 _handGunAttRailIR = [""];
 _handGunAttRailFL = [""];

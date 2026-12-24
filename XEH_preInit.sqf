@@ -161,8 +161,8 @@ _sides = TabletSettings get "SIDES";
 UnitWeapons = createHashMapFromArray[
     [_roles #8 /*riflaa*/,createHashMapFromArray[
         ["BASE",createHashMapFromArray[
-            [_sides #0,["rhs_fim92_mag","rhs_weap_fim92"]],
-            [_sides #1,["rhs_mag_9k38_rocket","rhs_weap_igla"]],
+            [_sides #0,["Titan_AA","launch_B_Titan_olive_F"]],
+            [_sides #1,["Titan_AA","launch_O_Titan_F"]],
             [_sides #2,["Titan_AA","launch_I_Titan_eaf_F"]]
         ]],
         ["GM",createHashMapFromArray[
@@ -183,7 +183,7 @@ UnitWeapons = createHashMapFromArray[
     ]],
     [_roles #14 /*mmg*/,createHashMapFromArray[
         ["BASE",createHashMapFromArray[
-            [_sides #0,["Aegis_200Rnd_762x51_MAG_Green_Tracer_F","Aegis_MMG_FNMAG_F"]],
+            [_sides #0,["CUP_100Rnd_TE4_LRT4_Green_Tracer_762x51_Belt_M","CUP_lmg_FNMAG_RIS_modern"]],
             [_sides #1,["100Rnd_762x51_S77_Red_lxWS","LMG_S77_lxWS"]],
             [_sides #2,["hlc_200Rnd_762x51_M_M60E4","hlc_lmg_m60"]],
             ["SCOPE","JCA_optic_IHO_black_magnifier"]
