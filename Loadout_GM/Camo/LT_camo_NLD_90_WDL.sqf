@@ -21,7 +21,7 @@ _vestMedic = _vest;
 _helmMedic = _helm;
 
 _nvgs = ["gm_ferod51_oli"];
-_goggles = [""];
+_goggles = ["gm_ge_facewear_dustglasses"];
 
 _unifCrew = _unif;
 _vestCrew = _vest;
@@ -30,7 +30,7 @@ _helmCrew = ["H_HelmetCrew_I"];
 _unifHeliP = ["NAF_U_HeliCoveralls_Support"];
 _unifHeliC = ["NAF_U_HeliCoveralls_Support"];
 _vestHeli = _vest;
-_helmHeli = ["H_PilotHelmetHeli_O","H_PilotHelmetHeli_O_visor_up"];
+_helmHeli = ["H_PilotHelmetHeli_O"];
 
 _unifJet = ["NAF_U_PilotCoveralls_Support"];
 _helmJet = _helmHeli;

@@ -11,16 +11,16 @@ Reset player weapons set from mission parameters
 
 //=====================================================================================
 
-_rifle = ["rhs_weap_hk416d145"];
-_rifleGL = ["rhs_weap_hk416d145_m320"];
+_rifle = ["arifle_SPAR_01_blk_F"];
+_rifleGL = ["arifle_SPAR_01_GL_blk_F"];
 _rifle_Mags	= "30Rnd_556x45_Stanag";
-_rifle_Mags_Tr = "30Rnd_556x45_Stanag_green";
+_rifle_Mags_Tr = "30Rnd_556x45_Stanag_Tracer_Green";
 
-_rifleCrew = ["rhs_weap_hk416d10"];
+_rifleCrew = ["CUP_arifle_HK416_CQB_Black"];
 _rifleCrew_Mags = _rifle_Mags;
 _rifleCrew_Mags_Tr = _rifle_Mags_Tr;
 
-_rifleAttRailIR = ["Aegis_acc_pointer_DM"];
+_rifleAttRailIR = ["ACE_acc_pointer_green"];
 _rifleAttRailFL = ["acc_flashlight"];
 _rifleAttMuzzle = ["JCA_muzzle_snds_556_advanced_black"];
 _rifleAttBipod = ["hlc_grip_PMVFG_Black"];
@@ -43,15 +43,15 @@ _rifleAirAttRailIR = [""];
 _rifleAirAttRailFL = [""];
 _rifleAirAttMuzzle = [""];
 _rifleAirAttBipod = [""];
-_rifleAirAttScope = ["rhsusf_acc_eotech_xps3"];
+_rifleAirAttScope = ["optic_Holosight_blk_F"];
 
 _rifleAR = ["hlc_lmg_mk48mod1"];
 _rifleAR_Mags = "hlc_200Rnd_762x51_M_M60E4";
-_rifleARAttRailIR = ["rhsusf_acc_anpeq15side_bk"];
+_rifleARAttRailIR = ["ACE_acc_pointer_green"];
 _rifleARAttRailFL = [""];
 _rifleARAttMuzzle = ["hlc_muzzle_A1_FlashHider"];
 _rifleARAttBipod = [""];
-_rifleARAttScope = ["rhsusf_acc_eotech_xps3"];
+_rifleARAttScope = ["optic_Holosight_blk_F"];
 
 _handGun = ["hlc_pistol_P226R_40Elite"];
 _handGun_Mags = "hlc_12Rnd_40sw_JHP_P226";

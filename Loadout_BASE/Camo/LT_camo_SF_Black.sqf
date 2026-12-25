@@ -20,7 +20,7 @@ _unifMedic = _unif;
 _vestMedic = _vest;
 _helmMedic = _helm;
 
-_nvgs = ["O_NVGoggles_blk_F"];
+_nvgs = ["NVGoggles_OPFOR"];
 _goggles = ["G_Bandanna_beast"];
 
 _unifCrew = ["NAF_U_GVTT_blk"];

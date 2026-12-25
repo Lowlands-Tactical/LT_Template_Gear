@@ -1,6 +1,6 @@
 /*
 
-File: fn_initPostUnit.sqf
+File: fn_unitLoadout.sqf
 Author: Brainless_Ben
 
 Description:
@@ -12,7 +12,7 @@ _this select 1 = side unit
 _this select 2 = unit role
 
 Example:
-[this, "WEST",""] call LT_fnc_initPostUnit
+[this, "WEST",""] call LT_fnc_unitLoadout
 
 */
 
@@ -25,10 +25,10 @@ if !(local _unit) exitWith {_return};
 // Eject incorrect
 if ((_unitRole == "custom") OR (_unitSide == "CIV")) exitWith 
 {
-	["initPostUnit",format ["Role:%1 of Side:%2 is incorrect no gear is set for Unit:%3",_unitRole,_unitSide, name _unit],3] call LT_fnc_log;
+	["unitLoadout",format ["Role:%1 of Side:%2 is incorrect no gear is set for Unit:%3",_unitRole,_unitSide, name _unit],3] call LT_fnc_log;
     _return
 };
-["initPostUnit",format ["Unit %1 has Side %2 and Role: %3",name _unit, _unitSide, _unitRole],3] call LT_fnc_log;
+["unitLoadout",format ["Unit %1 has Side %2 and Role: %3",name _unit, _unitSide, _unitRole],2] call LT_fnc_log;
 _return = true;
 
 //Apply ACE Drag/Carry to apply ignore weight
@@ -220,10 +220,15 @@ if (_unitLink) then
 	if (_nvgBool) then
 	{
 		_nvgs = (_gearUnits get "NVG")#1;
-		_buildInNVG = [(headGear _unit)] call LT_fnc_buildinNVG;
-		if (!_buildInNVG) then
+		// A helmet with a built-in NVG is removed when an NVG is linked: put it back and drop the extra NVG
+		_helmet = headgear _unit;
+		_nvgLink = selectRandom _nvgs;
+		_unit linkItem _nvgLink;
+		if ((headgear _unit) != _helmet) then
 		{
-			_unit linkItem (selectRandom _nvgs);
+			_unit unlinkItem _nvgLink;
+			_unit addHeadgear _helmet;
+			["unitLoadout",format ["Helmet %1 has a built-in NVG, the linked NVG is removed",_helmet],2] call LT_fnc_log;
 		};
 	};
 	_binoRole = RoleSettings get "wpnBino";
@@ -316,7 +321,7 @@ if (_unitSpecial) then
 		};
 		if (typeName _roleCont == typeName true) exitWith
 		{
-			["initPostUnit",["Role:%1 does not get role items",_unitRole],3] call LT_fnc_log;
+			["unitLoadout",["Role:%1 does not get role items",_unitRole],3] call LT_fnc_log;
 		};
 		{
 			_roleCont addItemCargoGlobal [_x, _roleAmt select _forEachIndex];
@@ -346,6 +351,7 @@ if (_unitSpecial) then
 				if (_disposable) then
 				{
 					(backpackContainer _unit) addWeaponWithAttachmentsCargoGlobal [_weaponAttSP,3];
+					_unit addWeapon _weaponSP;
 				}else
 				{
 					{
@@ -436,9 +442,9 @@ if (_unitWeapon) then
 };
 
 // Reset unit gear load with extra space
-[(uniformContainer _unit), (ceil(loadabs (uniformContainer _unit))) +50] call LT_fnc_resetMaxLoad;
-[(vestContainer _unit), (ceil(loadabs (vestContainer _unit))) +200] call LT_fnc_resetMaxLoad;
-[(backpackContainer _unit), (ceil(loadabs (backpackContainer _unit))) +500] call LT_fnc_resetMaxLoad;
+[(uniformContainer _unit), (ceil(loadabs (uniformContainer _unit))) +50] remoteExec ["LT_fnc_resetMaxLoad", 2];
+[(vestContainer _unit), (ceil(loadabs (vestContainer _unit))) +200] remoteExec ["LT_fnc_resetMaxLoad", 2];
+[(backpackContainer _unit), (ceil(loadabs (backpackContainer _unit))) +500] remoteExec ["LT_fnc_resetMaxLoad", 2];
 
 //setUnitTrait per role
 switch (_unitRole) do

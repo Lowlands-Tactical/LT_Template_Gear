@@ -53,8 +53,8 @@ _rifleARAttMuzzle = [""];
 _rifleARAttBipod = [""];
 _rifleARAttScope = ["JCA_optic_MROS_black"];
 
-_handGun = ["hgun_G17_black_F"];
-_handGun_Mags = "17Rnd_9x21_Mag";
+_handGun = ["CUP_hgun_Glock17_blk"];
+_handGun_Mags = "CUP_17Rnd_9x19_glock17";
 _handGunAttRailIR = [""];
 _handGunAttRailFL = [""];
 _handGunAttMuzzle = ["muzzle_snds_L"];

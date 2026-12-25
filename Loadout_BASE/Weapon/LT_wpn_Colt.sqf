@@ -14,17 +14,17 @@ Reset player weapons set from mission parameters
 _rifle = ["arifle_NAF_C7NLD"];
 _rifleGL = ["arifle_NAF_C7NLD_GL"];
 _rifle_Mags	= "30Rnd_556x45_Stanag";
-_rifle_Mags_Tr = "30Rnd_556x45_Stanag_green";
+_rifle_Mags_Tr = "30Rnd_556x45_Stanag_Tracer_Green";
 
 _rifleCrew = ["arifle_NAF_C8NLD"];
 _rifleCrew_Mags = _rifle_Mags;
 _rifleCrew_Mags_Tr = _rifle_Mags_Tr;
 
-_rifleAttRailIR = ["acc_NAF_Colt_pointer"];
-_rifleAttRailFL = ["acc_NAF_Colt_flashlight"];
-_rifleAttMuzzle = ["muzzle_NAF_Colt_snds"];
-_rifleAttBipod = ["bipod_NAF_Colt"];
-_rifleAttScope = ["optic_NAF_Colt"];
+_rifleAttRailIR = ["naf_acc_colt_laser"];
+_rifleAttRailFL = ["naf_acc_colt_light"];
+_rifleAttMuzzle = [""];
+_rifleAttBipod = ["naf_bipod_colt_grip"];
+_rifleAttScope = ["naf_optic_aimpoint_pro"];
 
 _itemsGL = ["1Rnd_HE_Grenade_shell","1Rnd_Smoke_Grenade_shell","1Rnd_SmokeGreen_Grenade_shell","1Rnd_SmokeRed_Grenade_shell"];
 _itemsGLNVG = ["1Rnd_HE_Grenade_shell","UGL_FlareWhite_F","UGL_FlareGreen_F","UGL_FlareRed_F"];
@@ -53,8 +53,8 @@ _rifleARAttMuzzle = ["hlc_muzzle_A1_FlashHider"];
 _rifleARAttBipod = [""];
 _rifleARAttScope = ["JCA_optic_ARO_black"];
 
-_handGun = ["hgun_G17_black_F"];
-_handGun_Mags = "17Rnd_9x21_Mag";
+_handGun = ["CUP_hgun_Glock17_blk"];
+_handGun_Mags = "CUP_17Rnd_9x19_glock17";
 _handGunAttRailIR = [""];
 _handGunAttRailFL = [""];
 _handGunAttMuzzle = ["muzzle_snds_L"];
