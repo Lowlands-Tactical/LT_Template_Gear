@@ -1,6 +1,8 @@
 /*
 	
 	File: LT_camo_FANK_Army_Olive_SOG.sqf
+	Number: 18
+	Name: FANK Olive
 	Tijdperk: VN
 	Author: R.Hoods
 	
@@ -34,6 +36,7 @@ _helmHeli = ["vn_b_helmet_svh4_01_04"];
 
 _unifJet = ["vn_b_uniform_k2b_01_02"];
 _helmJet = ["vn_b_helmet_aph6_01_01"];
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["vn_b_pack_arvn_01_m16_pl","vn_o_pack_02_m16_pl","vn_o_pack_04_mat49_eng_pl"];
 _backpackLarge = ["vn_b_pack_arvn_03_m79_pl"];

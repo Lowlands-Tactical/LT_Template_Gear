@@ -1,6 +1,8 @@
 /*
 
 File: LT_camo_NFP_TAN.sqf
+Number: 10
+Name: NFP Tan
 Tijdperl: Heden
 Author: Brainless_Ben
 
@@ -34,6 +36,7 @@ _helmHeli = ["H_PilotHelmetHeli_O"];
 
 _unifJet = ["NAF_U_PilotCoveralls_Support"];
 _helmJet = ["H_PilotHelmetFighter_B"];
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["NAF_Zipon_nfpm","NAF_Zipon_cutters_nfpm","NAF_Minimap_nfpm","NAF_Minimap_cutters_nfpm"];
 _backpackLarge = ["NAF_Trizip_nfpm"];

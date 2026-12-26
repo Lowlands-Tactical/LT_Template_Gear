@@ -36,6 +36,7 @@ _helmHeli = _helm;
 
 _unifJet = _unif;
 _helmJet = _helm;
+_unifSniper = _unif;
 
 _backpackSmall = ["B_AssaultPack_mcamo"];
 _backpackLarge = ["B_Carryall_oucamo"];

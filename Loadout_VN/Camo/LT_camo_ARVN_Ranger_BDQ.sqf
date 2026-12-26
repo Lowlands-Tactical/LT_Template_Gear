@@ -1,6 +1,8 @@
 /*
 	
 	File: LT_camo_ARVN_Ranger_BDQ_SOG.sqf
+	Number: 20
+	Name: ARVN Ranger BDQ
 	Tijdperk: VN
 	Author: R.Hoods
 	
@@ -34,6 +36,7 @@ _helmHeli = ["vn_b_helmet_svh4_01_05","vn_b_helmet_svh4_02_02"];
 
 _unifJet = ["vn_b_uniform_k2b_01_02"];
 _helmJet = ["vn_b_helmet_aph6_01_01"];
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["vn_b_pack_arvn_04_m16_pl"];
 _backpackLarge = ["vn_b_pack_arvn_03_eng_m1897_m72_pl"];

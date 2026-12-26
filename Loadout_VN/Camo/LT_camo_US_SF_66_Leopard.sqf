@@ -1,6 +1,8 @@
 /*
 	
 	File: LT_camo_US_Special_Forces_66_Leopard_SOG.sqf
+	Number: 4
+	Name: US Special Forces 66 Leopard
 	Tijdperk: VN
 	Author: R.Hoods
 	
@@ -34,6 +36,7 @@ _helmHeli = ["vn_b_helmet_svh4_01_05"];
 
 _unifJet = ["vn_b_uniform_k2b_01_01"];
 _helmJet = ["vn_b_helmet_aph6_01_01","vn_b_helmet_aph6_01_03","vn_b_helmet_aph6_01_04","vn_b_helmet_aph6_01_05"];
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["vn_b_pack_01"];
 _backpackLarge = ["vn_b_pack_lw_04"];

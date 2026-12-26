@@ -1,6 +1,8 @@
 /*
 	
 	File: LT_camo_PL_Army_brown_SOG.sqf
+	Number: 14
+	Name: Polish Army Brown
 	Tijdperk: VN
 	Author: R.Hoods
 	
@@ -34,6 +36,7 @@ _helmHeli = ["vn_o_helmet_zsh3_01","vn_o_helmet_shl61_01"];
 
 _unifJet = ["vn_o_uniform_nva_air_01"];
 _helmJet = ["vn_o_helmet_shl61_01","vn_o_helmet_zsh3_01"];
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["vn_o_pack_04_rpd_pl","vn_o_pack_02_eng_ppsh_pl"];
 _backpackLarge = ["vn_o_pack_05_type56_pl"];

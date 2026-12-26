@@ -1,6 +1,8 @@
 /*
 
 File: LT_camo_PMC.sqf
+Number: 13
+Name: PMC
 Tijdperl: Heden
 Author: Brainless_Ben
 
@@ -34,6 +36,7 @@ _helmHeli = ["H_PilotHelmetHeli_O"];
 
 _unifJet = ["NAF_U_PilotCoveralls_Support"];
 _helmJet = ["H_PilotHelmetFighter_B"];
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["NAF_AssaultPack_blk","NAF_FieldPack_blk","NAF_ViperHarness_blk"];
 _backpackLarge = ["NAF_Carryall_blk","NAF_Bergen_blk"];

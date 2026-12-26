@@ -1,6 +1,8 @@
 /*
 
 File: LT_camo_DE_90.sqf
+Number: 4
+Name: DE 90
 Author: Brainless_Ben
 
 Description:
@@ -33,6 +35,7 @@ _helmHeli = ["gm_ge_headgear_sph4_oli"];
 
 _unifJet = _unifHeliP;
 _helmJet = _helmHeli;
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["gm_ge_army_backpack_80_oli"];
 _backpackLarge = ["gm_ge_army_backpack_90_flk"];

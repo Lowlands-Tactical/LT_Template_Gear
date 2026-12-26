@@ -1,6 +1,8 @@
 /*
 	
 	File: LT_camo_VC_Local_Cadre_Mixed.sqf
+	Number: 12
+	Name: VC Local Cadre Mix
 	Tijdperk: VN
 	Author: R.Hoods
 	
@@ -34,6 +36,7 @@ _helmHeli = ["vn_o_helmet_zsh3_01","vn_o_helmet_shl61_01"];
 
 _unifJet = ["vn_o_uniform_nva_air_01"];
 _helmJet = ["vn_o_helmet_shl61_01","vn_o_helmet_zsh3_01"];
+_unifSniper = ["U_O_GhillieSuit"];
 
 _backpackSmall = ["vn_o_pack_01","vn_o_pack_02","vn_o_pack_04"];
 _backpackLarge = ["vn_o_pack_05_type56_pl"];

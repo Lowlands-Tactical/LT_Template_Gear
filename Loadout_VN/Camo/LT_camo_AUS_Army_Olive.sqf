@@ -1,6 +1,8 @@
 /*
 	
 	File: LT_camo_AUSandNZ_Army_olive_SOG.sqf
+	Number: 6
+	Name: AUS Army Olive
 	Tijdperk: VN
 	Author: R.Hoods
 	
@@ -34,6 +36,7 @@ _helmHeli = ["vn_b_helmet_svh4_02_04"];
 
 _unifJet = ["vn_b_uniform_k2b_01_02"];
 _helmJet = ["vn_b_helmet_aph6_01_01"];
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["vn_b_pack_pfield_01","vn_b_pack_p08_01","vn_b_pack_p08_02","vn_b_pack_p44_01","vn_b_pack_p44_02"];
 _backpackLarge = ["vn_b_pack_pfield_02"];
