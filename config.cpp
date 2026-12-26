@@ -67,6 +67,13 @@ class Extended_InitPost_EventHandlers
 	};
 };
 
+// What a player can carry before he is overloaded, the game default is 1000 (45.4 kg) and 1200 is 54.4 kg.
+// This is a fixed game setting for every unit in every mission, it cannot be changed by script (setMaxLoad only works on containers)
+class CfgInventoryGlobalVariable
+{
+	maxSoldierLoad=1200;
+};
+
 // Functions for lt_template_gear
 class cfgFunctions
 {
@@ -75,10 +82,12 @@ class cfgFunctions
         class template_gear
         {
             file="\lt_template_gear\functions";
+            class crateTables {};
             class initPostUnit {};
             class resetMaxLoad {};
 			class unitLoadout {};
             class vehicleLoadout {};
+            class weaponSets {};
         };
     };
 };
