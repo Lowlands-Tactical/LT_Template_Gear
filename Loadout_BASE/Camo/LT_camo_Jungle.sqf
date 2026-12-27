@@ -1,6 +1,8 @@
 /*
 
 File: LT_camo_Jungle.sqf
+Number: 7
+Name: Jungle
 Tijdperl: Heden
 Author: Brainless_Ben
 
@@ -34,6 +36,7 @@ _helmHeli = ["H_PilotHelmetHeli_O"];
 
 _unifJet = ["NAF_U_PilotCoveralls_Support"];
 _helmJet = ["H_PilotHelmetFighter_B"];
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["NAF_AssaultPack_jng","NAF_FieldPack_jng","NAF_ViperHarness_jng"];
 _backpackLarge = ["NAF_Carryall_jng","NAF_Bergen_jng"];

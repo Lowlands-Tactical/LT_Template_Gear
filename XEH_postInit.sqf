@@ -14,6 +14,8 @@ if (isNil "_ltMission") exitWith
 	Diag_log format ["[LT] (XEH_Gear) %1 Eject is not mission template", __FILE__];
 };
 
+// Every machine builds its own tables from the config and the mission parameters, nothing is sent over the network
+_timeStart = diag_tickTime;
 _missionPeriod = MissionSettings get "Period";
 _missionScope = MissionSettings get "SCOPE";
 _missionAtt = MissionSettings get "ATT";
@@ -120,12 +122,37 @@ _fnc_mag = {
 	_result
 };
 
+// Picks one random weapon and one random item per attachment slot of a class, and applies the attachment setting of the mission.
+// _magTypes is the number of magazine types: 2 (normal and tracer) for Rifle, GL and Crew, 1 for the others.
+// Returns the weapon table that the loadouts and crates use. _wSet holds the weapons of the side, it is filled in the loop below
+_fnc_wTable = {
+    params [["_class", "Main", [""]], ["_name", "?", [""]], ["_magTypes", 1, [0]]];
+    private _entry = _wSet get _class;
+    private _items = [_missionScope, _missionAtt, ((_entry #2) apply {selectRandom _x}), _name, selectRandom (_entry #0)] call _fnc_weaponItems;
+    createHashMapFromArray[
+        ["Weapon",  _entry #0],
+        ["Ammo",    (_entry #1) select [0, _magTypes]],
+        ["WithAtt", _items #0],
+        ["Att",     _items #1]
+    ]
+};
+
+// Weapon table of a launcher or MMG: only a scope and a bipod, the attachment parameter does not count for these
+_fnc_wTableSP = {
+    params [["_weapons", [""], [[]]], ["_ammo", [""], [[]]], ["_scope", "", [""]], ["_bipod", "", [""]]];
+    createHashMapFromArray[
+        ["Weapon",  _weapons],
+        ["Ammo",    _ammo],
+        ["WithAtt", [_weapons #0,"","",_scope,[_ammo #0,1],[],_bipod]]
+    ]
+};
+
 _sides = TabletSettings get "SIDES";
 _loadRole = TabletSettings get "ROLES";
 {
+    _timeSide = diag_tickTime;
     // Define switchConditions for gear/weapon switch
     _sideGear = (MissionSettings get "GEAR") get _x;
-    _sideWpn = (MissionSettings get "WEAPON") get _x;
 
     // Every side starts from "nothing chosen": placeholders that are never valid.
     // The variables have to exist here: a variable first set inside an include (a case scope) is lost after that scope.
@@ -148,63 +175,11 @@ _loadRole = TabletSettings get "ROLES";
     _helmHeli = [""];
     _unifJet = [""];
     _helmJet = [""];
+    _unifSniper = [""];
     _backpackSmall = [""];
     _backpackLarge = [""];
     _backpackMedic = [""];
     _backpackRadio = [""];
-    // Weapons
-    _rifle = [""];
-    _rifleGL = [""];
-    _rifle_Mags = "";
-    _rifle_Mags_Tr = "";
-    _rifleCrew = [""];
-    _rifleCrew_Mags = "";
-    _rifleCrew_Mags_Tr = "";
-    _rifleAttRailIR = [""];
-    _rifleAttRailFL = [""];
-    _rifleAttMuzzle = [""];
-    _rifleAttBipod = [""];
-    _rifleAttScope = [""];
-    _itemsGL = ["","","",""];
-    _itemsGLNVG = ["","","",""];
-    _itemsGLAmt = [];
-    _rifleMark = [""];
-    _rifleMark_Mags = "";
-    _rifleMarkAttRailIR = [""];
-    _rifleMarkAttRailFL = [""];
-    _rifleMarkAttMuzzle = [""];
-    _rifleMarkAttBipod = [""];
-    _rifleMarkAttScope = [""];
-    _rifleAir = [""];
-    _rifleAir_Mags = "";
-    _rifleAirAttRailIR = [""];
-    _rifleAirAttRailFL = [""];
-    _rifleAirAttMuzzle = [""];
-    _rifleAirAttBipod = [""];
-    _rifleAirAttScope = [""];
-    _rifleAR = [""];
-    _rifleAR_Mags = "";
-    _rifleARAttRailIR = [""];
-    _rifleARAttRailFL = [""];
-    _rifleARAttMuzzle = [""];
-    _rifleARAttBipod = [""];
-    _rifleARAttScope = [""];
-    _handGun = [""];
-    _handGun_Mags = "";
-    _handGunAttRailIR = [""];
-    _handGunAttRailFL = [""];
-    _handGunAttMuzzle = [""];
-    _handGunAttBipod = [""];
-    _handGunAttScope = [""];
-    _launcher = [""];
-    _launcher_Mags = [""];
-    _launcherAA = "";
-    _launcherAA_Mags = "";
-    _mmg = "";
-    _mmg_Mag = "";
-    _mmg_Scope = "";
-    _mat = "";
-    _mat_Mags = [""];
 
     // Priority 1: the mission parameters. The includes fill the variables above.
     // isNil: an error inside an include (for example a custom file) only stops that include, the rest of the script keeps running.
@@ -220,29 +195,8 @@ _loadRole = TabletSettings get "ROLES";
             case "VN": { 
                 #include "\lt_template_gear\Loadout_VN\SwitchGearVN.sqf"
             };
-            case "40K": { 
-                #include "\lt_template_gear\Loadout_40K\SwitchGear40K.sqf"
-            };
         };
     };
-    isNil {
-        switch (_missionPeriod) do
-        {
-            case "BASE": { 
-                #include "\lt_template_gear\Loadout_BASE\SwitchWeaponBASE.sqf"
-            };
-            case "GM": { 
-                #include "\lt_template_gear\Loadout_GM\SwitchWeaponGM.sqf"
-            };
-            case "VN": { 
-                #include "\lt_template_gear\Loadout_VN\SwitchWeaponVN.sqf"
-            };
-            case "40K": { 
-                #include "\lt_template_gear\Loadout_40K\SwitchWeapon40K.sqf"
-            };
-        };
-    };
-
     // Priority 2: fallback, only for what is empty or invalid after the includes (every use is logged).
     // Clothing: a valid default exists for every slot
     _unif = [_unif,["U_B_CombatUniform_mcam"],"cfgWeapons","_unif",801] call _fnc_keep;
@@ -263,841 +217,110 @@ _loadRole = TabletSettings get "ROLES";
     _helmHeli = [_helmHeli,["H_PilotHelmetHeli_O"],"cfgWeapons","_helmHeli",605] call _fnc_keep;
 
     _unifJet = [_unifJet,_unifHeliP,"cfgWeapons","_unifJet",801] call _fnc_keep;
+    _unifSniper = [_unifSniper,_unif,"cfgWeapons","_unifSniper",801] call _fnc_keep;
     _helmJet = [_helmJet,_helmHeli,"cfgWeapons","_helmJet",605] call _fnc_keep;
 
-    _nvgs = [_nvgs,["NVGoggles"],"cfgWeapons","_nvgs",616] call _fnc_keep;
+    // A period without NVG (VN) has an empty list, that is only worth a warning when the mission uses NVG
+    _nvgs = if ((_nvgs isEqualTo [""]) && !(MissionSettings get "NVG")) then {["NVGoggles"]} else {[_nvgs,["NVGoggles"],"cfgWeapons","_nvgs",616] call _fnc_keep};
 
     _backpackSmall = [_backpackSmall,["B_AssaultPack_mcamo"],"cfgVehicles","_backpackSmall"] call _fnc_keep;
     _backpackLarge = [_backpackLarge,["B_Carryall_oucamo"],"cfgVehicles","_backpackLarge"] call _fnc_keep;
     _backpackMedic = [_backpackMedic,_backpackSmall,"cfgVehicles","_backpackMedic"] call _fnc_keep;
     _backpackRadio = [_backpackRadio,["B_RadioBag_01_sage_F"],"cfgVehicles","_backpackRadio"] call _fnc_keep;
 
-    // Weapons: every slot falls back to a slot that always exists
-    _rifle = [_rifle,["arifle_MX_F"],"cfgWeapons","_rifle",1] call _fnc_keep;
-    _rifleGL = [_rifleGL,_rifle,"cfgWeapons","_rifleGL",1] call _fnc_keep;
-    _rifleCrew = [_rifleCrew,_rifle,"cfgWeapons","_rifleCrew",1] call _fnc_keep;
-    _rifleAir = [_rifleAir,_rifleCrew,"cfgWeapons","_rifleAir",1] call _fnc_keep;
-    _rifleAR = [_rifleAR,_rifle,"cfgWeapons","_rifleAR",1] call _fnc_keep;
-    _rifleMark = [_rifleMark,_rifle,"cfgWeapons","_rifleMark",1] call _fnc_keep;
-    _handGun = [_handGun,["hgun_P07_F"],"cfgWeapons","_handGun",2] call _fnc_keep;
+    // Weapons: LT_fnc_weaponSets resolves every weapon class (customWeapon, selected set, side default, fallbacks) and logs every fallback
+    _wSet = [_x, _missionPeriod, MissionSettings get "WEAPON"] call LT_fnc_weaponSets;
 
-    // Launcher: only magazines that fit the (valid) launcher
-    _launcher = [_launcher,["launch_NLAW_F"],"cfgWeapons","_launcher",4] call _fnc_keep;
-    _launcher_Mags = (flatten [_launcher_Mags]) select {_x in compatibleMagazines (_launcher #0)};
-    if (_launcher_Mags isEqualTo []) then
-    {
-        _launcher_Mags = (compatibleMagazines (_launcher #0)) select [0, 2];
-        ["XEH_Gear", format ["_launcher_Mags: no fitting magazine, %1 used", _launcher_Mags], 1] call LT_fnc_log;
-    };
+    // Weapon classes with attachments. The names are only used in the log
+    _tableRifle = ["Main", "Rifle", 2] call _fnc_wTable;
+    _tableGL = ["GL", "Rifle(GL)", 2] call _fnc_wTable;
+    _tableCrew = ["Crew", "Rifle(Crew)", 2] call _fnc_wTable;
+    _tableAir = ["Air", "Air"] call _fnc_wTable;
+    _tableHG = ["Handgun", "HG"] call _fnc_wTable;
+    _tableDMR = ["DMR", _loadRole #9] call _fnc_wTable;
+    _tableAR = ["AR", _loadRole #10] call _fnc_wTable;
+    _tableSR = ["SR", "SR"] call _fnc_wTable;
 
-    // Magazines: the given one, else one that fits
-    _rifle_Mags = [_rifle_Mags,_rifle #0,"","_rifle_Mags"] call _fnc_mag;
-    _rifle_Mags_Tr = [_rifle_Mags_Tr,_rifle #0,_rifle_Mags,"_rifle_Mags_Tr"] call _fnc_mag;
-    _rifleCrew_Mags = [_rifleCrew_Mags,_rifleCrew #0,"","_rifleCrew_Mags"] call _fnc_mag;
-    _rifleCrew_Mags_Tr = [_rifleCrew_Mags_Tr,_rifleCrew #0,_rifleCrew_Mags,"_rifleCrew_Mags_Tr"] call _fnc_mag;
-    _rifleAir_Mags = [_rifleAir_Mags,_rifleAir #0,"","_rifleAir_Mags"] call _fnc_mag;
-    _rifleAR_Mags = [_rifleAR_Mags,_rifleAR #0,"","_rifleAR_Mags"] call _fnc_mag;
-    _handGun_Mags = [_handGun_Mags,_handGun #0,"","_handGun_Mags"] call _fnc_mag;
+    // Launchers can have a scope (some do); it is always applied when the option has one, the scope parameter only counts for primary weapons.
+    // AT keeps all its launchers and AT and MAT all their magazines, the others only use the first one
+    _wAT = _wSet get "AT";
+    _wAA = _wSet get "AA";
+    _wMAT = _wSet get "MAT";
+    _wMMG = _wSet get "MMG";
+    _tableAT = [_wAT #0, _wAT #1, selectRandom ((_wAT #2) #4)] call _fnc_wTableSP;
+    _tableAA = [[(_wAA #0) #0], [(_wAA #1) #0], selectRandom ((_wAA #2) #4)] call _fnc_wTableSP;
+    _tableMAT = [[(_wMAT #0) #0], _wMAT #1, selectRandom ((_wMAT #2) #4)] call _fnc_wTableSP;
+    _mmg_Scope = if (_missionScope) then {selectRandom ((_wMMG #2) #4)} else {""};
+    // An MMG always gets its bipod when the option has one, the attachment parameter does not count for it
+    _mmg_Bipod = selectRandom ((_wMMG #2) #3);
+    _tableMMG = [[(_wMMG #0) #0], [(_wMMG #1) #0], _mmg_Scope, _mmg_Bipod] call _fnc_wTableSP;
+    _tableMMG set ["Att", [_mmg_Scope,_mmg_Bipod]];
+    // In the crates the MMG has a full belt in it, one round is only right for the launchers
+    _mmg_Mag = (_wMMG #1) #0;
+    (_tableMMG get "WithAtt") set [4, [_mmg_Mag, (getNumber (configFile >> "CfgMagazines" >> _mmg_Mag >> "count")) max 1]];
 
-    if (_mmg_Scope == "" AND _missionScope) then {_mmg_Scope = (((UnitWeapons get (_loadRole #14)) get _missionPeriod) get "SCOPE")};
-
-    // Check GL Weapon and define GL Ammo
-    _glBool = false;
+    // Define GL Ammo
     _glHand = (UnitWeapons get "GLHG") get _missionPeriod;
-    if (((_rifleGL #0) == "") OR (_rifleGL #0 == _rifle #0)) then
-    {
-        _glBool = true;
-        _rifleGL = _rifle;
-    };
-    if ((_itemsGL select 0) == "") then {_itemsGL = ((ItemsGear get "GL") get _missionPeriod)#0};
-    if ((_itemsGLNVG select 0) == "") then {_itemsGLNVG = ((ItemsGear get "GL") get _missionPeriod)#1};
+    _glExtra = (_wSet get "GL") param [3, []];
+    _itemsGL = _glExtra param [0, [""]];
+    _itemsGLNVG = _glExtra param [1, [""]];
+    if ((_itemsGL param [0, ""]) == "") then {_itemsGL = ((ItemsGear get "GL") get _missionPeriod)#0};
+    if ((_itemsGLNVG param [0, ""]) == "") then {_itemsGLNVG = ((ItemsGear get "GL") get _missionPeriod)#1};
+    // Handheld grenade launcher: the GL rifle is the same as Main, or none of the grenade shells fit the GL rifle itself
+    _rifleGL = (_tableGL get "Weapon") #0;
+    _glCompat = (compatibleMagazines _rifleGL) apply {toLowerANSI _x};
+    _glBool = (_rifleGL == ((_tableRifle get "Weapon") #0)) || ((_itemsGL findIf {(toLowerANSI _x) IN _glCompat}) < 0);
     _ammoGL = if ((MissionSettings get "NVG")) then{_itemsGLNVG;}else{_itemsGL;};
-    _itemsGLAmt = if (_itemsGLAmt isEqualTo []) then {((ItemsGear get "GL") get "Amount")} else {_itemsGLAmt};
+    _tableGL set ["GLWeapon", [_glBool,_glHand]];
+    _tableGL set ["GLAmmo", [_ammoGL,(ItemsGear get "GL") get "Amount"]];
 
+    // The tables of this side
+    _itemsAir = (ItemsGear get "AIR") get _missionPeriod;
+    _gear = createHashMapFromArray[
+        ["Default", [_unif,_vest,_helm]],
+        ["Medic",   [_unifMedic,_vestMedic,_helmMedic]],
+        ["Vehicle", [_unifCrew,_vestCrew,_helmCrew]],
+        ["Heli",    [_unifHeliP,_unifHeliC,_vestHeli,_helmHeli]],
+        ["Sniper",  _unifSniper],
+        ["Jet",     [_unifJet,_itemsAir #0,_helmJet]],
+        ["BPS",     [_backpackSmall,_backpackLarge,_backpackMedic,_backpackRadio]],
+        ["Backpack",[selectRandom _backpackSmall,selectRandom _backpackLarge,selectRandom _backpackMedic,selectRandom _backpackRadio,_itemsAir #1]],
+        ["UAV",     (ItemsGear get "UAV") get _x],
+        ["NVG",     [(MissionSettings get "NVG"),_nvgs,(ItemsGear get "NVG")]],
+        ["Goggles", _goggles]
+    ];
+    // SR (sniper) and MTR are for the crates and the mortar team. MTR = [bags, items], [] is no mortar
+    _weapons = createHashMapFromArray[
+        ["Rifle",   _tableRifle],
+        ["RifleGL", _tableGL],
+        ["Crew",    _tableCrew],
+        ["AIR",     _tableAir],
+        ["HG",      _tableHG],
+        ["SR",      _tableSR],
+        ["MTR",     _wSet get "MTR"],
+        [_loadRole #7, /*riflat*/ _tableAT],
+        [_loadRole #8, /*riflaa*/ _tableAA],
+        [_loadRole #9, /*dmr*/    _tableDMR],
+        [_loadRole #10,/*ar*/     _tableAR],
+        [_loadRole #14,/*mmg*/    _tableMMG],
+        [_loadRole #15,/*mat*/    _tableMAT]
+    ];
 
-    // Pre select heavy weapon types
-    if (_launcherAA isNotEqualTo "") then
+    // Every side has its own global variables, they are used by the loadouts, the crates and LT_Template_Base
+    switch (_x) do
     {
-        ((UnitWeapons get (_loadRole #8)) get _missionPeriod) set [_x, [_launcherAA_Mags,_launcherAA]];
-    };
-    if (_mmg isNotEqualTo "") then
-    {
-        ((UnitWeapons get (_loadRole #14)) get _missionPeriod) set [_x, [_mmg_Mag,_mmg]];
-    };
-    if (_mat isNotEqualTo "") then
-    {
-        ((UnitWeapons get (_loadRole #15)) get _missionPeriod) set [_x, [_mat_Mags,_mat]];
-    };
-    _weaponAT = [_launcher_Mags,_launcher];
-    _weaponAA = ((UnitWeapons get (_loadRole #8)) get _missionPeriod) get _x;
-    _weaponMMG = ((UnitWeapons get (_loadRole #14)) get _missionPeriod) get _x;
-    _weaponMAT = ((UnitWeapons get (_loadRole #15)) get _missionPeriod) get _x;
-    
-    _rifleAtt=[
-        _missionScope,_missionAtt,
-        [
-            (selectRandom _rifleAttRailIR),
-            (selectRandom _rifleAttRailFL),
-            (selectRandom _rifleAttMuzzle),
-            (selectRandom _rifleAttBipod),
-            (selectRandom _rifleAttScope)
-        ],
-        "Rifle",(selectRandom _rifle)
-    ] call _fnc_weaponItems;
-    
-    _rifleGLAtt=[
-        _missionScope,_missionAtt,
-        [
-            (selectRandom _rifleAttRailIR),
-            (selectRandom _rifleAttRailFL),
-            (selectRandom _rifleAttMuzzle),
-            (selectRandom _rifleAttBipod),
-            (selectRandom _rifleAttScope)
-        ],
-        "Rifle(GL)",(selectRandom _rifleGL)
-    ] call _fnc_weaponItems;
-
-    _rifleCrewAtt=[
-        _missionScope,_missionAtt,
-        [
-            (selectRandom _rifleAttRailIR),
-            (selectRandom _rifleAttRailFL),
-            (selectRandom _rifleAttMuzzle),
-            (selectRandom _rifleAttBipod),
-            (selectRandom _rifleAttScope)
-        ],
-        "Rifle(Crew)",(selectRandom _rifleCrew)
-    ] call _fnc_weaponItems;
-
-    _rifleAirAtt=[
-        _missionScope,_missionAtt,
-        [
-            (selectRandom _rifleAirAttRailIR),
-            (selectRandom _rifleAirAttRailFL),
-            (selectRandom _rifleAirAttMuzzle),
-            (selectRandom _rifleAirAttBipod),
-            (selectRandom _rifleAirAttScope)
-        ],
-        "Air",(selectRandom _rifleAir)
-    ] call _fnc_weaponItems;
-
-    _rifleHGAtt=[
-        _missionScope,_missionAtt,
-        [
-            (selectRandom _handGunAttRailIR),
-            (selectRandom _handGunAttRailFL),
-            (selectRandom _handGunAttMuzzle),
-            (selectRandom _handGunAttBipod),
-            (selectRandom _handGunAttScope)
-        ],
-        "HG",(selectRandom _handGun)
-    ] call _fnc_weaponItems;
-
-    _rifleDMRAtt=[
-        _missionScope,_missionAtt,
-        [
-            (selectRandom _rifleMarkAttRailIR),
-            (selectRandom _rifleMarkAttRailFL),
-            (selectRandom _rifleMarkAttMuzzle),
-            (selectRandom _rifleMarkAttBipod),
-            (selectRandom _rifleMarkAttScope)
-        ],
-        _loadRole #9,(selectRandom _rifleMark)
-    ] call _fnc_weaponItems;
-
-    _rifleARAtt=[
-        _missionScope,_missionAtt,
-        [
-            (selectRandom _rifleARAttRailIR),
-            (selectRandom _rifleARAttRailFL),
-            (selectRandom _rifleARAttMuzzle),
-            (selectRandom _rifleARAttBipod),
-            (selectRandom _rifleARAttScope)
-        ],
-        _loadRole #10,(selectRandom _rifleAR)
-    ] call _fnc_weaponItems;
-
-    switch (_x) do {
-        case "WEST":{
-            westGear = createHashMapFromArray[
-                ["Default", [_unif,_vest,_helm]],
-                ["Medic",   [_unifMedic,_vestMedic,_helmMedic]],
-                ["Vehicle", [_unifCrew,_vestCrew,_helmCrew]],
-                ["Heli",    [_unifHeliP,_unifHeliC,_vestHeli,_helmHeli]],
-                ["Jet",     [_unifJet,((ItemsGear get "AIR")get _missionPeriod)#0,_helmJet]],
-                ["BPS",     [_backpackSmall,_backpackLarge,_backpackMedic,_backpackRadio]],
-                ["Backpack",[selectRandom _backpackSmall,selectRandom _backpackLarge,selectRandom _backpackMedic,selectRandom _backpackRadio,(((ItemsGear get "AIR")get _missionPeriod)#1)]],
-                ["UAV",     (ItemsGear get "UAV") get _x],
-                ["NVG",     [(MissionSettings get "NVG"),_nvgs,(ItemsGear get "NVG")]],
-                ["Goggles", _goggles]
-            ];
-            westWeapons = createHashMapFromArray[
-                ["Rifle", createHashMapFromArray[
-                    ["Weapon",  _rifle],
-                    ["Ammo",    [_rifle_Mags,_rifle_Mags_Tr]],
-                    ["WithAtt", _rifleAtt #0],
-                    ["Att",     _rifleAtt #1]
-                ]],
-                ["RifleGL",createHashMapFromArray[
-                    ["Weapon",  _rifleGL],
-                    ["Ammo",    [_rifle_Mags,_rifle_Mags_Tr]],
-                    ["GLWeapon",[_glBool,_glHand]],
-                    ["GLAmmo",  [_ammoGL,_itemsGLAmt]],
-                    ["WithAtt", _rifleGLAtt #0],
-                    ["Att",     _rifleGLAtt #1]
-                ]],
-                ["Crew", createHashMapFromArray[
-                    ["Weapon",  _rifleCrew],
-                    ["Ammo",    [_rifleCrew_Mags,_rifleCrew_Mags_Tr]],
-                    ["WithAtt", _rifleCrewAtt #0],
-                    ["Att",     _rifleCrewAtt #1]
-                ]],
-                ["AIR", createHashMapFromArray[
-                    ["Weapon",  _rifleAir],
-                    ["Ammo",    [_rifleAir_Mags]],
-                    ["WithAtt", _rifleAirAtt #0],
-                    ["Att",     _rifleAirAtt #1]
-                ]],
-                ["HG", createHashMapFromArray[
-                    ["Weapon",  _handGun],
-                    ["Ammo",    [_handGun_Mags]],
-                    ["WithAtt", _rifleHGAtt #0],
-                    ["Att",     _rifleHGAtt #1]
-                ]],
-                [_loadRole #7,/*riflat*/ createHashMapFromArray[
-                    ["Weapon",  (_weaponAT #1)],
-                    ["Ammo",    (_weaponAT #0)],
-                    ["WithAtt", [((_weaponAT #1)#0),"","","",[((_weaponAT #0)#0),1],[],""]]
-                ]],
-                [_loadRole #8,/*riflaa*/ createHashMapFromArray[
-                    ["Weapon",  [(_weaponAA #1)]],
-                    ["Ammo",    [(_weaponAA #0)]],
-                    ["WithAtt", [(_weaponAA #1),"","","",[(_weaponAA #0),1],[],""]]
-                ]],
-                [_loadRole #9,/*dmr*/ createHashMapFromArray[
-                    ["Weapon",  _rifleMark],
-                    ["Ammo",    [_rifleMark_Mags]],
-                    ["WithAtt", _rifleDMRAtt #0],
-                    ["Att",     _rifleDMRAtt #1]
-                ]],
-                [_loadRole #10,/*ar*/ createHashMapFromArray[
-                    ["Weapon",  _rifleAR],
-                    ["Ammo",    [_rifleAR_Mags]],
-                    ["WithAtt", _rifleARAtt #0],
-                    ["Att",     _rifleARAtt #1]
-                ]],
-                [_loadRole #14,/*mmg*/ createHashMapFromArray[
-                    ["Weapon",  [(_weaponMMG #1)]],
-                    ["Ammo",    [(_weaponMMG #0)]],
-                    ["WithAtt", [(_weaponMMG #1),"","",_mmg_Scope,[(_weaponMMG #0),1],[],""]],
-                    ["Att",     [_mmg_Scope]]
-                ]],
-                [_loadRole #15,/*mat*/ createHashMapFromArray[
-                    ["Weapon",  [(_weaponMAT #1)]],
-                    ["Ammo",    (_weaponMAT #0)],
-                    ["WithAtt", [(_weaponMAT #1),"","","",[((_weaponMAT #0)#0),1],[],""]]
-                ]]
-            ];
-            publicVariable "westGear";
-            publicVariable "westWeapons";
-        };
-        case "EAST":{
-            eastGear = createHashMapFromArray[
-                ["Default", [_unif,_vest,_helm]],
-                ["Medic",   [_unifMedic,_vestMedic,_helmMedic]],
-                ["Vehicle", [_unifCrew,_vestCrew,_helmCrew]],
-                ["Heli",    [_unifHeliP,_unifHeliC,_vestHeli,_helmHeli]],
-                ["Jet",     [_unifJet,((ItemsGear get "AIR")get _missionPeriod)#0,_helmJet]],
-                ["BPS",     [_backpackSmall,_backpackLarge,_backpackMedic,_backpackRadio]],
-                ["Backpack",[selectRandom _backpackSmall,selectRandom _backpackLarge,selectRandom _backpackMedic,selectRandom _backpackRadio,(((ItemsGear get "AIR")get _missionPeriod)#1)]],
-                ["UAV",     (ItemsGear get "UAV") get _x],
-                ["NVG",     [(MissionSettings get "NVG"),_nvgs,(ItemsGear get "NVG")]],
-                ["Goggles", _goggles]
-            ];
-            eastWeapons = createHashMapFromArray[
-                ["Rifle", createHashMapFromArray[
-                    ["Weapon",  _rifle],
-                    ["Ammo",    [_rifle_Mags,_rifle_Mags_Tr]],
-                    ["WithAtt", _rifleAtt #0],
-                    ["Att",     _rifleAtt #1]
-                ]],
-                ["RifleGL",createHashMapFromArray[
-                    ["Weapon",  _rifleGL],
-                    ["Ammo",    [_rifle_Mags,_rifle_Mags_Tr]],
-                    ["GLWeapon",[_glBool,_glHand]],
-                    ["GLAmmo",  [_ammoGL,_itemsGLAmt]],
-                    ["WithAtt", _rifleGLAtt #0],
-                    ["Att",     _rifleGLAtt #1]
-                ]],
-                ["Crew", createHashMapFromArray[
-                    ["Weapon",  _rifleCrew],
-                    ["Ammo",    [_rifleCrew_Mags,_rifleCrew_Mags_Tr]],
-                    ["WithAtt", _rifleCrewAtt #0],
-                    ["Att",     _rifleCrewAtt #1]
-                ]],
-                ["AIR", createHashMapFromArray[
-                    ["Weapon",  _rifleAir],
-                    ["Ammo",    [_rifleAir_Mags]],
-                    ["WithAtt", _rifleAirAtt #0],
-                    ["Att",     _rifleAirAtt #1]
-                ]],
-                ["HG", createHashMapFromArray[
-                    ["Weapon",  _handGun],
-                    ["Ammo",    [_handGun_Mags]],
-                    ["WithAtt", _rifleHGAtt #0],
-                    ["Att",     _rifleHGAtt #1]
-                ]],
-                [_loadRole #7,/*riflat*/ createHashMapFromArray[
-                    ["Weapon",  (_weaponAT #1)],
-                    ["Ammo",    (_weaponAT #0)],
-                    ["WithAtt", [((_weaponAT #1)#0),"","","",[((_weaponAT #0)#0),1],[],""]]
-                ]],
-                [_loadRole #8,/*riflaa*/ createHashMapFromArray[
-                    ["Weapon",  [(_weaponAA #1)]],
-                    ["Ammo",    [(_weaponAA #0)]],
-                    ["WithAtt", [(_weaponAA #1),"","","",[(_weaponAA #0),1],[],""]]
-                ]],
-                [_loadRole #9,/*dmr*/ createHashMapFromArray[
-                    ["Weapon",  _rifleMark],
-                    ["Ammo",    [_rifleMark_Mags]],
-                    ["WithAtt", _rifleDMRAtt #0],
-                    ["Att",     _rifleDMRAtt #1]
-                ]],
-                [_loadRole #10,/*ar*/ createHashMapFromArray[
-                    ["Weapon",  _rifleAR],
-                    ["Ammo",    [_rifleAR_Mags]],
-                    ["WithAtt", _rifleARAtt #0],
-                    ["Att",     _rifleARAtt #1]
-                ]],
-                [_loadRole #14,/*mmg*/ createHashMapFromArray[
-                    ["Weapon",  [(_weaponMMG #1)]],
-                    ["Ammo",    [(_weaponMMG #0)]],
-                    ["WithAtt", [(_weaponMMG #1),"","",_mmg_Scope,[(_weaponMMG #0),1],[],""]],
-                    ["Att",     [_mmg_Scope]]
-                ]],
-                [_loadRole #15,/*mat*/ createHashMapFromArray[
-                    ["Weapon",  [(_weaponMAT #1)]],
-                    ["Ammo",    (_weaponMAT #0)],
-                    ["WithAtt", [(_weaponMAT #1),"","","",[((_weaponMAT #0)#0),1],[],""]]
-                ]]
-            ];
-            publicVariable "eastGear";
-            publicVariable "eastWeapons";
-        };
-        case "GUER":{
-            guerGear = createHashMapFromArray[
-                ["Default", [_unif,_vest,_helm]],
-                ["Medic",   [_unifMedic,_vestMedic,_helmMedic]],
-                ["Vehicle", [_unifCrew,_vestCrew,_helmCrew]],
-                ["Heli",    [_unifHeliP,_unifHeliC,_vestHeli,_helmHeli]],
-                ["Jet",     [_unifJet,((ItemsGear get "AIR")get _missionPeriod)#0,_helmJet]],
-                ["BPS",     [_backpackSmall,_backpackLarge,_backpackMedic,_backpackRadio]],
-                ["Backpack",[selectRandom _backpackSmall,selectRandom _backpackLarge,selectRandom _backpackMedic,selectRandom _backpackRadio,(((ItemsGear get "AIR")get _missionPeriod)#1)]],
-                ["UAV",     (ItemsGear get "UAV") get _x],
-                ["NVG",     [(MissionSettings get "NVG"),_nvgs,(ItemsGear get "NVG")]],
-                ["Goggles", _goggles]
-            ];
-            guerWeapons = createHashMapFromArray[
-                ["Rifle", createHashMapFromArray[
-                    ["Weapon",  _rifle],
-                    ["Ammo",    [_rifle_Mags,_rifle_Mags_Tr]],
-                    ["WithAtt", _rifleAtt #0],
-                    ["Att",     _rifleAtt #1]
-                ]],
-                ["RifleGL",createHashMapFromArray[
-                    ["Weapon",  _rifleGL],
-                    ["Ammo",    [_rifle_Mags,_rifle_Mags_Tr]],
-                    ["GLWeapon",[_glBool,_glHand]],
-                    ["GLAmmo",  [_ammoGL,_itemsGLAmt]],
-                    ["WithAtt", _rifleGLAtt #0],
-                    ["Att",     _rifleGLAtt #1]
-                ]],
-                ["Crew", createHashMapFromArray[
-                    ["Weapon",  _rifleCrew],
-                    ["Ammo",    [_rifleCrew_Mags,_rifleCrew_Mags_Tr]],
-                    ["WithAtt", _rifleCrewAtt #0],
-                    ["Att",     _rifleCrewAtt #1]
-                ]],
-                ["AIR", createHashMapFromArray[
-                    ["Weapon",  _rifleAir],
-                    ["Ammo",    [_rifleAir_Mags]],
-                    ["WithAtt", _rifleAirAtt #0],
-                    ["Att",     _rifleAirAtt #1]
-                ]],
-                ["HG", createHashMapFromArray[
-                    ["Weapon",  _handGun],
-                    ["Ammo",    [_handGun_Mags]],
-                    ["WithAtt", _rifleHGAtt #0],
-                    ["Att",     _rifleHGAtt #1]
-                ]],
-                [_loadRole #7,/*riflat*/ createHashMapFromArray[
-                    ["Weapon",  (_weaponAT #1)],
-                    ["Ammo",    (_weaponAT #0)],
-                    ["WithAtt", [((_weaponAT #1)#0),"","","",[((_weaponAT #0)#0),1],[],""]]
-                ]],
-                [_loadRole #8,/*riflaa*/ createHashMapFromArray[
-                    ["Weapon",  [(_weaponAA #1)]],
-                    ["Ammo",    [(_weaponAA #0)]],
-                    ["WithAtt", [(_weaponAA #1),"","","",[(_weaponAA #0),1],[],""]]
-                ]],
-                [_loadRole #9,/*dmr*/ createHashMapFromArray[
-                    ["Weapon",  _rifleMark],
-                    ["Ammo",    [_rifleMark_Mags]],
-                    ["WithAtt", _rifleDMRAtt #0],
-                    ["Att",     _rifleDMRAtt #1]
-                ]],
-                [_loadRole #10,/*ar*/ createHashMapFromArray[
-                    ["Weapon",  _rifleAR],
-                    ["Ammo",    [_rifleAR_Mags]],
-                    ["WithAtt", _rifleARAtt #0],
-                    ["Att",     _rifleARAtt #1]
-                ]],
-                [_loadRole #14,/*mmg*/ createHashMapFromArray[
-                    ["Weapon",  [(_weaponMMG #1)]],
-                    ["Ammo",    [(_weaponMMG #0)]],
-                    ["WithAtt", [(_weaponMMG #1),"","",_mmg_Scope,[(_weaponMMG #0),1],[],""]],
-                    ["Att",     [_mmg_Scope]]
-                ]],
-                [_loadRole #15,/*mat*/ createHashMapFromArray[
-                    ["Weapon",  [(_weaponMAT #1)]],
-                    ["Ammo",    (_weaponMAT #0)],
-                    ["WithAtt", [(_weaponMAT #1),"","","",[((_weaponMAT #0)#0),1],[],""]]
-                ]]
-            ];
-            publicVariable "guerGear";
-            publicVariable "guerWeapons";
-        };
+        case "WEST": {westGear = _gear; westWeapons = _weapons;};
+        case "EAST": {eastGear = _gear; eastWeapons = _weapons;};
+        case "GUER": {guerGear = _gear; guerWeapons = _weapons;};
     };
     ["XEH_Gear",format ["Gear set for side:%1 ", _x],2] call LT_fnc_log;
     ["XEH_Gear",format ["Weapon set for side:%1 ",_x],2] call LT_fnc_log;
+    ["Timing",["Gear tables for %1: %2 ms",_x,round ((diag_tickTime - _timeSide) * 1000)],2] call LT_fnc_log;
 }forEach _sides;
 
-/*
-Explenation GearCrate Hash
-    SIDE
-        CRATENAME
-            Period      = STRING
-            AMOUNT      = ARRAY of SCALARS
-            BACKPACK    = ARRAY isBackpack + Arrays of backpacks
-*/
-_loadName = TabletSettings get "LOAD";
-gearCrates = createHashMapFromArray[
-    [_sides #0,createHashMapFromArray[
-        [_loadName #1 /*Crate Squad*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(westGear get "Backpack")#2,2,"medic"],[(westGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #2 /*Crate Peleton*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(westGear get "UAV")#1,1,"none"],[(westGear get "Backpack")#2,1,"medic"],[(westGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #4 /*Crate Medium*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(westGear get "UAV")#1,1,"none"],[(westGear get "Backpack")#2,1,"medic"],[(westGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #5 /*Crate Large*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(westGear get "UAV")#1,2,"none"],[(westGear get "Backpack")#2,2,"medic"],[(westGear get "Backpack")#0,2,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #6 /*Crate Explosives*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(westGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #7 /*Crate Mines*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(westGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #8 /*Crate Medical*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(westGear get "Backpack")#2,3,"medic"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #10 /*Crate Air*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(westGear get "Backpack")#0,2,"pilot"]]],
-            ["addToBP",     [true,[((westWeapons get "AIR") get "Ammo")#0,((westWeapons get "HG") get "Ammo")#0],[10,5]]]
-        ]],
-        [_loadName #12 /*Crate NVG*/,createHashMapFromArray[
-            [_missionPeriod,[selectRandom ((westGear get "NVG")#1)]],
-            ["Amount",      [8]],
-            ["Backpack",    [false,["",0,""]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #13 /*Crate UAV*/,createHashMapFromArray[
-            [_missionPeriod,[(westGear get "UAV")#0]],
-            ["Amount",      [1]],
-            ["Backpack",    [true,[(westGear get "UAV")#1,5,"none"]]],
-            ["addToBP",     [false,[],[]]]
-        ]]
-    ]],
-    [_sides #1,createHashMapFromArray[
-        [_loadName #1 /*Crate Squad*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(eastGear get "Backpack")#2,2,"medic"],[(eastGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #2 /*Crate Peleton*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(eastGear get "UAV")#1,1,"none"],[(eastGear get "Backpack")#2,1,"medic"],[(eastGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #4 /*Crate Medium*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(eastGear get "UAV")#1,1,"none"],[(eastGear get "Backpack")#2,1,"medic"],[(eastGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #5 /*Crate Large*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(eastGear get "UAV")#1,2,"none"],[(eastGear get "Backpack")#2,2,"medic"],[(eastGear get "Backpack")#0,2,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #6 /*Crate Explosives*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(eastGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #7 /*Crate Mines*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(eastGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #8 /*Crate Medical*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(eastGear get "Backpack")#2,1,"medic"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #10 /*Crate Air*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(eastGear get "Backpack")#0,2,"pilot"]]],
-            ["addToBP",     [true,[((eastWeapons get "AIR") get "Ammo")#0,((eastWeapons get "HG") get "Ammo")#0],[10,5]]]
-        ]],
-        [_loadName #12 /*Crate NVG*/,createHashMapFromArray[
-            [_missionPeriod,[selectRandom ((eastGear get "NVG")#1)]],
-            ["Amount",      [8]],
-            ["Backpack",    [false,["",0,""]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #13 /*Crate UAV*/,createHashMapFromArray[
-            [_missionPeriod,[(eastGear get "UAV")#0]],
-            ["Amount",      [1]],
-            ["Backpack",    [true,[(eastGear get "UAV")#1,5,"none"]]],
-            ["addToBP",     [false,[],[]]]
-        ]]
-    ]],
-    [_sides #2,createHashMapFromArray[
-        [_loadName #1 /*Crate Squad*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(guerGear get "Backpack")#2,2,"medic"],[(guerGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #2 /*Crate Peleton*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(guerGear get "UAV")#1,1,"none"],[(guerGear get "Backpack")#2,1,"medic"],[(guerGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #4 /*Crate Medium*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(guerGear get "UAV")#1,1,"none"],[(guerGear get "Backpack")#2,1,"medic"],[(guerGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #5 /*Crate Large*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(guerGear get "UAV")#1,2,"none"],[(guerGear get "Backpack")#2,2,"medic"],[(guerGear get "Backpack")#0,2,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #6 /*Crate Explosives*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(guerGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #7 /*Crate Mines*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(guerGear get "Backpack")#0,1,"eng"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #8 /*Crate Medical*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(guerGear get "Backpack")#2,1,"medic"]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #10 /*Crate Air*/,createHashMapFromArray[
-            [_missionPeriod,[]],
-            ["Amount",      []],
-            ["Backpack",    [true,[(guerGear get "Backpack")#0,2,"pilot"]]],
-            ["addToBP",     [true,[((guerWeapons get "AIR") get "Ammo")#0,((guerWeapons get "HG") get "Ammo")#0],[10,5]]]
-        ]],
-        [_loadName #12 /*Crate NVG*/,createHashMapFromArray[
-            [_missionPeriod,[selectRandom ((guerGear get "NVG")#1)]],
-            ["Amount",      [8]],
-            ["Backpack",    [false,["",0,""]]],
-            ["addToBP",     [false,[],[]]]
-        ]],
-        [_loadName #13 /*Crate UAV*/,createHashMapFromArray[
-            [_missionPeriod,[(guerGear get "UAV")#0]],
-            ["Amount",      [1]],
-            ["Backpack",    [true,[(guerGear get "UAV")#1,5,"none"]]],
-            ["addToBP",     [false,[],[]]]
-        ]]
-    ]]
-];
-publicVariable "gearCrates";
-
-/*
-Explanation weaponCrates array
-    SIDE
-        CRATENAME
-            WEAPON      = HASHMAP Weapon
-            LAUNCHER    = BOOL isLauncher
-            WPN AMOUNT  = SCALAR
-            AMMO ONLY   = BOOL
-            AMOUNT      = ARRAY of SCALARS
-*/
-weaponCrates = createHashMapFromArray[
-    [_sides #0,createHashMapFromArray[
-        [_loadName #1 /*Crate Squad*/,createHashMapFromArray[
-            ["Rifle",       [westWeapons get "Rifle",false,0,true,[48,12]]],
-            ["RifleGL",     [westWeapons get "RifleGL",false,0,true,[24,12,6,6]]],
-            ["Crew",        [westWeapons get "Crew",false,0,true,[24,6]]],
-            ["AIR",         [westWeapons get "AIR",false,0,true,[16]]],
-            ["HG",          [westWeapons get "HG",false,0,true,[16]]],
-            [_loadRole #7,  [westWeapons get (_loadRole #7),true,4,true,[4]]],
-            [_loadRole #8,  [westWeapons get (_loadRole #8),true,4,true,[4]]],
-            [_loadRole #9,  [westWeapons get (_loadRole #9),false,0,true,[12]]],
-            [_loadRole #10, [westWeapons get (_loadRole #10),false,0,true,[6]]],
-            [_loadRole #14, [westWeapons get (_loadRole #14),false,0,true,[6]]],
-            [_loadRole #15, [westWeapons get (_loadRole #15),true,0,true,[4]]]
-        ]],
-        [_loadName #2 /*Crate Peleton*/,createHashMapFromArray[
-            [_loadRole #7,  [westWeapons get (_loadRole #7),true,1,false,[6]]],
-            [_loadRole #8,  [westWeapons get (_loadRole #8),true,1,false,[6]]],
-            [_loadRole #14, [westWeapons get (_loadRole #14),false,1,false,[6]]],
-            [_loadRole #15, [westWeapons get (_loadRole #15),true,1,false,[4]]]
-        ]],
-        [_loadName #3 /*Crate Small*/,createHashMapFromArray[
-            ["Rifle",       [westWeapons get "Rifle",false,0,true,[8,8]]],
-            ["RifleGL",     [westWeapons get "RifleGL",false,0,true,[10,5,0,0]]],
-            ["Crew",        [westWeapons get "Crew",false,0,true,[8,8]]],
-            ["AIR",         [westWeapons get "AIR",false,0,true,[8]]],
-            ["HG",          [westWeapons get "HG",false,0,true,[8]]],
-            [_loadRole #8,  [westWeapons get (_loadRole #8),true,0,true,[2]]],
-            [_loadRole #9,  [westWeapons get (_loadRole #9),false,0,true,[4]]],
-            [_loadRole #10, [westWeapons get (_loadRole #10),false,0,true,[3]]],
-            [_loadRole #14, [westWeapons get (_loadRole #14),false,0,true,[3]]]
-        ]],
-        [_loadName #4 /*Crate Medium*/,createHashMapFromArray[
-            ["Rifle",       [westWeapons get "Rifle",false,0,true,[16,16]]],
-            ["RifleGL",     [westWeapons get "RifleGL",false,0,true,[20,10,4,4]]],
-            ["Crew",        [westWeapons get "Crew",false,0,true,[16,16]]],
-            ["AIR",         [westWeapons get "AIR",false,0,true,[16]]],
-            ["HG",          [westWeapons get "HG",false,0,true,[16]]],
-            [_loadRole #7,  [westWeapons get (_loadRole #7),true,6,true,[6]]],
-            [_loadRole #8,  [westWeapons get (_loadRole #8),true,6,true,[6]]],
-            [_loadRole #9,  [westWeapons get (_loadRole #9),false,0,true,[10]]],
-            [_loadRole #10, [westWeapons get (_loadRole #10),false,0,true,[6]]],
-            [_loadRole #14, [westWeapons get (_loadRole #14),false,0,true,[6]]],
-            [_loadRole #15, [westWeapons get (_loadRole #15),true,0,true,[4]]]
-        ]],
-        [_loadName #5 /*Crate Large*/,createHashMapFromArray[
-            ["Rifle",       [westWeapons get "Rifle",false,0,true,[24,24]]],
-            ["RifleGL",     [westWeapons get "RifleGL",false,0,true,[30,15,8,8]]],
-            ["Crew",        [westWeapons get "Crew",false,0,true,[24,24]]],
-            ["AIR",         [westWeapons get "AIR",false,0,true,[24]]],
-            ["HG",          [westWeapons get "HG",false,0,true,[24]]],
-            [_loadRole #7,  [westWeapons get (_loadRole #7),true,8,true,[8]]],
-            [_loadRole #8,  [westWeapons get (_loadRole #8),true,8,true,[8]]],
-            [_loadRole #9,  [westWeapons get (_loadRole #9),false,0,true,[20]]],
-            [_loadRole #10, [westWeapons get (_loadRole #10),false,0,true,[8]]],
-            [_loadRole #14, [westWeapons get (_loadRole #14),false,0,true,[8]]],
-            [_loadRole #15, [westWeapons get (_loadRole #15),true,0,true,[8]]]
-        ]],
-        [_loadName #9 /*Crate Weapons*/,createHashMapFromArray[
-            ["Rifle",       [westWeapons get "Rifle",false,4,false,[0]]],
-            ["RifleGL",     [westWeapons get "RifleGL",false,4,false,[0]]],
-            ["Crew",        [westWeapons get "Crew",false,4,false,[0]]],
-            ["AIR",         [westWeapons get "AIR",false,2,false,[0]]],
-            ["HG",          [westWeapons get "HG",false,8,false,[0]]],
-            [_loadRole #7,  [westWeapons get (_loadRole #7),true,4,false,[0]]],
-            [_loadRole #8,  [westWeapons get (_loadRole #8),true,4,false,[0]]],
-            [_loadRole #9,  [westWeapons get (_loadRole #9),false,4,false,[0]]],
-            [_loadRole #10, [westWeapons get (_loadRole #10),false,2,false,[0]]],
-            [_loadRole #14, [westWeapons get (_loadRole #14),false,1,false,[0]]],
-            [_loadRole #15, [westWeapons get (_loadRole #15),true,2,false,[0]]]
-        ]]
-    ]],
-    [_sides #1,createHashMapFromArray[
-        [_loadName #1 /*Crate Squad*/,createHashMapFromArray[
-            ["Rifle",       [eastWeapons get "Rifle",false,0,true,[48,12]]],
-            ["RifleGL",     [eastWeapons get "RifleGL",false,0,true,[24,12,6,6]]],
-            ["Crew",        [eastWeapons get "Crew",false,0,true,[24,6]]],
-            ["AIR",         [eastWeapons get "AIR",false,0,true,[16]]],
-            ["HG",          [eastWeapons get "HG",false,0,true,[16]]],
-            [_loadRole #7,  [eastWeapons get (_loadRole #7),true,4,true,[4]]],
-            [_loadRole #8,  [eastWeapons get (_loadRole #8),true,4,true,[4]]],
-            [_loadRole #9,  [eastWeapons get (_loadRole #9),false,0,true,[12]]],
-            [_loadRole #10, [eastWeapons get (_loadRole #10),false,0,true,[6]]],
-            [_loadRole #14, [eastWeapons get (_loadRole #14),false,0,true,[6]]],
-            [_loadRole #15, [eastWeapons get (_loadRole #15),true,0,true,[4]]]
-        ]],
-        [_loadName #2 /*Crate Peleton*/,createHashMapFromArray[
-            [_loadRole #7,  [eastWeapons get (_loadRole #7),true,1,false,[6]]],
-            [_loadRole #8,  [eastWeapons get (_loadRole #8),true,1,false,[6]]],
-            [_loadRole #14, [eastWeapons get (_loadRole #14),false,1,false,[6]]],
-            [_loadRole #15, [eastWeapons get (_loadRole #15),true,1,false,[4]]]
-        ]],
-        [_loadName #3 /*Crate Small*/,createHashMapFromArray[
-            ["Rifle",       [eastWeapons get "Rifle",false,0,true,[8,8]]],
-            ["RifleGL",     [eastWeapons get "RifleGL",false,0,true,[10,5,0,0]]],
-            ["Crew",        [eastWeapons get "Crew",false,0,true,[8,8]]],
-            ["AIR",         [eastWeapons get "AIR",false,0,true,[8]]],
-            ["HG",          [eastWeapons get "HG",false,0,true,[8]]],
-            [_loadRole #8,  [eastWeapons get (_loadRole #8),true,0,true,[2]]],
-            [_loadRole #9,  [eastWeapons get (_loadRole #9),false,0,true,[4]]],
-            [_loadRole #10, [eastWeapons get (_loadRole #10),false,0,true,[3]]],
-            [_loadRole #14, [eastWeapons get (_loadRole #14),false,0,true,[3]]]
-        ]],
-        [_loadName #4 /*Crate Medium*/,createHashMapFromArray[
-            ["Rifle",       [eastWeapons get "Rifle",false,0,true,[16,16]]],
-            ["RifleGL",     [eastWeapons get "RifleGL",false,0,true,[20,10,4,4]]],
-            ["Crew",        [eastWeapons get "Crew",false,0,true,[16,16]]],
-            ["AIR",         [eastWeapons get "AIR",false,0,true,[16]]],
-            ["HG",          [eastWeapons get "HG",false,0,true,[16]]],
-            [_loadRole #7,  [eastWeapons get (_loadRole #7),true,6,true,[6]]],
-            [_loadRole #8,  [eastWeapons get (_loadRole #8),true,6,true,[6]]],
-            [_loadRole #9,  [eastWeapons get (_loadRole #9),false,0,true,[10]]],
-            [_loadRole #10, [eastWeapons get (_loadRole #10),false,0,true,[6]]],
-            [_loadRole #14, [eastWeapons get (_loadRole #14),false,0,true,[6]]],
-            [_loadRole #15, [eastWeapons get (_loadRole #15),true,0,true,[4]]]
-        ]],
-        [_loadName #5 /*Crate Large*/,createHashMapFromArray[
-            ["Rifle",       [eastWeapons get "Rifle",false,0,true,[24,24]]],
-            ["RifleGL",     [eastWeapons get "RifleGL",false,0,true,[30,15,8,8]]],
-            ["Crew",        [eastWeapons get "Crew",false,0,true,[24,24]]],
-            ["AIR",         [eastWeapons get "AIR",false,0,true,[24]]],
-            ["HG",          [eastWeapons get "HG",false,0,true,[24]]],
-            [_loadRole #7,  [eastWeapons get (_loadRole #7),true,8,true,[8]]],
-            [_loadRole #8,  [eastWeapons get (_loadRole #8),true,8,true,[8]]],
-            [_loadRole #9,  [eastWeapons get (_loadRole #9),false,0,true,[20]]],
-            [_loadRole #10, [eastWeapons get (_loadRole #10),false,0,true,[8]]],
-            [_loadRole #14, [eastWeapons get (_loadRole #14),false,0,true,[8]]],
-            [_loadRole #15, [eastWeapons get (_loadRole #15),true,0,true,[8]]]
-        ]],
-        [_loadName #9 /*Crate Weapons*/,createHashMapFromArray[
-            ["Rifle",       [eastWeapons get "Rifle",false,4,false,[0]]],
-            ["RifleGL",     [eastWeapons get "RifleGL",false,4,false,[0]]],
-            ["Crew",        [eastWeapons get "Crew",false,4,false,[0]]],
-            ["AIR",         [eastWeapons get "AIR",false,2,false,[0]]],
-            ["HG",          [eastWeapons get "HG",false,8,false,[0]]],
-            [_loadRole #7,  [eastWeapons get (_loadRole #7),true,4,false,[0]]],
-            [_loadRole #8,  [eastWeapons get (_loadRole #8),true,4,false,[0]]],
-            [_loadRole #9,  [eastWeapons get (_loadRole #9),false,4,false,[0]]],
-            [_loadRole #10, [eastWeapons get (_loadRole #10),false,2,false,[0]]],
-            [_loadRole #14, [eastWeapons get (_loadRole #14),false,1,false,[0]]],
-            [_loadRole #15, [eastWeapons get (_loadRole #15),true,2,false,[0]]]
-        ]]
-    ]],
-    [_sides #2,createHashMapFromArray[
-        [_loadName #1 /*Crate Squad*/,createHashMapFromArray[
-            ["Rifle",       [guerWeapons get "Rifle",false,0,true,[48,12]]],
-            ["RifleGL",     [guerWeapons get "RifleGL",false,0,true,[24,12,6,6]]],
-            ["Crew",        [guerWeapons get "Crew",false,0,true,[24,6]]],
-            ["AIR",         [guerWeapons get "AIR",false,0,true,[16]]],
-            ["HG",          [guerWeapons get "HG",false,0,true,[16]]],
-            [_loadRole #7,  [guerWeapons get (_loadRole #7),true,4,true,[4]]],
-            [_loadRole #8,  [guerWeapons get (_loadRole #8),true,4,true,[4]]],
-            [_loadRole #9,  [guerWeapons get (_loadRole #9),false,0,true,[12]]],
-            [_loadRole #10, [guerWeapons get (_loadRole #10),false,0,true,[6]]],
-            [_loadRole #14, [guerWeapons get (_loadRole #14),false,0,true,[6]]],
-            [_loadRole #15, [guerWeapons get (_loadRole #15),true,0,true,[4]]]
-        ]],
-        [_loadName #2 /*Crate Peleton*/,createHashMapFromArray[
-            [_loadRole #7,  [guerWeapons get (_loadRole #7),true,1,false,[6]]],
-            [_loadRole #8,  [guerWeapons get (_loadRole #8),true,1,false,[6]]],
-            [_loadRole #14, [guerWeapons get (_loadRole #14),false,1,false,[6]]],
-            [_loadRole #15, [guerWeapons get (_loadRole #15),true,1,false,[4]]]
-        ]],
-        [_loadName #3 /*Crate Small*/,createHashMapFromArray[
-            ["Rifle",       [guerWeapons get "Rifle",false,0,true,[8,8]]],
-            ["RifleGL",     [guerWeapons get "RifleGL",false,0,true,[10,5,0,0]]],
-            ["Crew",        [guerWeapons get "Crew",false,0,true,[8,8]]],
-            ["AIR",         [guerWeapons get "AIR",false,0,true,[8]]],
-            ["HG",          [guerWeapons get "HG",false,0,true,[8]]],
-            [_loadRole #8,  [guerWeapons get (_loadRole #8),true,0,true,[2]]],
-            [_loadRole #9,  [guerWeapons get (_loadRole #9),false,0,true,[4]]],
-            [_loadRole #10, [guerWeapons get (_loadRole #10),false,0,true,[3]]],
-            [_loadRole #14, [guerWeapons get (_loadRole #14),false,0,true,[3]]]
-        ]],
-        [_loadName #4 /*Crate Medium*/,createHashMapFromArray[
-            ["Rifle",       [guerWeapons get "Rifle",false,0,true,[16,16]]],
-            ["RifleGL",     [guerWeapons get "RifleGL",false,0,true,[20,10,4,4]]],
-            ["Crew",        [guerWeapons get "Crew",false,0,true,[16,16]]],
-            ["AIR",         [guerWeapons get "AIR",false,0,true,[16]]],
-            ["HG",          [guerWeapons get "HG",false,0,true,[16]]],
-            [_loadRole #7,  [guerWeapons get (_loadRole #7),true,6,true,[6]]],
-            [_loadRole #8,  [guerWeapons get (_loadRole #8),true,6,true,[6]]],
-            [_loadRole #9,  [guerWeapons get (_loadRole #9),false,0,true,[10]]],
-            [_loadRole #10, [guerWeapons get (_loadRole #10),false,0,true,[6]]],
-            [_loadRole #14, [guerWeapons get (_loadRole #14),false,0,true,[6]]],
-            [_loadRole #15, [guerWeapons get (_loadRole #15),true,0,true,[4]]]
-        ]],
-        [_loadName #5 /*Crate Large*/,createHashMapFromArray[
-            ["Rifle",       [guerWeapons get "Rifle",false,0,true,[24,24]]],
-            ["RifleGL",     [guerWeapons get "RifleGL",false,0,true,[30,15,8,8]]],
-            ["Crew",        [guerWeapons get "Crew",false,0,true,[24,24]]],
-            ["AIR",         [guerWeapons get "AIR",false,0,true,[24]]],
-            ["HG",          [guerWeapons get "HG",false,0,true,[24]]],
-            [_loadRole #7,  [guerWeapons get (_loadRole #7),true,8,true,[8]]],
-            [_loadRole #8,  [guerWeapons get (_loadRole #8),true,8,true,[8]]],
-            [_loadRole #9,  [guerWeapons get (_loadRole #9),false,0,true,[20]]],
-            [_loadRole #10, [guerWeapons get (_loadRole #10),false,0,true,[8]]],
-            [_loadRole #14, [guerWeapons get (_loadRole #14),false,0,true,[8]]],
-            [_loadRole #15, [guerWeapons get (_loadRole #15),true,0,true,[8]]]
-        ]],
-        [_loadName #9 /*Crate Weapons*/,createHashMapFromArray[
-            ["Rifle",       [guerWeapons get "Rifle",false,4,false,[0]]],
-            ["RifleGL",     [guerWeapons get "RifleGL",false,4,false,[0]]],
-            ["Crew",        [guerWeapons get "Crew",false,4,false,[0]]],
-            ["AIR",         [guerWeapons get "AIR",false,2,false,[0]]],
-            ["HG",          [guerWeapons get "HG",false,8,false,[0]]],
-            [_loadRole #7,  [guerWeapons get (_loadRole #7),true,4,false,[0]]],
-            [_loadRole #8,  [guerWeapons get (_loadRole #8),true,4,false,[0]]],
-            [_loadRole #9,  [guerWeapons get (_loadRole #9),false,4,false,[0]]],
-            [_loadRole #10, [guerWeapons get (_loadRole #10),false,2,false,[0]]],
-            [_loadRole #14, [guerWeapons get (_loadRole #14),false,1,false,[0]]],
-            [_loadRole #15, [guerWeapons get (_loadRole #15),true,2,false,[0]]]
-        ]]
-    ]]
-];
-publicVariable "weaponCrates";
+// The crate tables are only used on the server, LT_fnc_crateTables builds them when the first crate is filled
 
 ["XEH_Gear","Template Gear PostInit finished",2] call LT_fnc_log;
+["Timing",["Gear PostInit: %1 ms",round ((diag_tickTime - _timeStart) * 1000)],2] call LT_fnc_log;
 
 LT_gear_ready = true;

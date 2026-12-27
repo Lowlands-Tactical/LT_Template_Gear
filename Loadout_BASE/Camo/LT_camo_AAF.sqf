@@ -1,6 +1,8 @@
 /*
 
 File: LT_camo_AAF.sqf
+Number: 3
+Name: AAF
 Tijdperl: Heden
 Author: Brainless_Ben
 
@@ -34,6 +36,7 @@ _helmHeli = ["H_PilotHelmetHeli_I","H_CrewHelmetHeli_I"];
 
 _unifJet = ["U_I_pilotCoveralls"];
 _helmJet = ["H_PilotHelmetFighter_I"];
+_unifSniper = ["U_I_GhillieSuit"];
 
 _backpackSmall = ["B_AssaultPack_dgtl"];
 _backpackLarge = ["B_Carryall_oli"];

@@ -1,6 +1,8 @@
 /*
 
 File: LT_camo_NATO.sqf
+Number: 1
+Name: NATO
 Tijdperl: Heden
 Author: Brainless_Ben
 
@@ -34,6 +36,7 @@ _helmHeli = ["H_PilotHelmetHeli_B","H_CrewHelmetHeli_B"];
 
 _unifJet = ["U_B_PilotCoveralls"];
 _helmJet = ["H_PilotHelmetFighter_B"];
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["B_Kitbag_mcamo"];
 _backpackLarge = ["B_Carryall_mcamo"];

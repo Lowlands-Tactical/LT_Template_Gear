@@ -1,6 +1,8 @@
 /*
 
 File: LT_camo_CSAT.sqf
+Number: 2
+Name: CSAT
 Tijdperl: Heden
 Author: Brainless_Ben
 
@@ -34,6 +36,7 @@ _helmHeli = ["H_PilotHelmetHeli_O","H_CrewHelmetHeli_O"];
 
 _unifJet = ["U_O_PilotCoveralls"];
 _helmJet = ["H_PilotHelmetFighter_O"];
+_unifSniper = ["U_O_GhillieSuit"];
 
 _backpackSmall = ["B_FieldPack_ocamo"];
 _backpackLarge = ["B_Carryall_ocamo"];

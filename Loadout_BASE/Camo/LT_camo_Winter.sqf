@@ -1,6 +1,8 @@
 /*
 
 File: LT_camo_Winter.sqf
+Number: 5
+Name: Winter
 Tijdperl: Heden
 Author: Brainless_Ben
 
@@ -34,6 +36,7 @@ _helmHeli = ["H_PilotHelmetHeli_O"];
 
 _unifJet = ["NAF_U_PilotCoveralls_Support"];
 _helmJet = ["H_PilotHelmetFighter_B"];
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["NAF_AssaultPack_wtr","NAF_FieldPack_wtr","NAF_ViperHarness_wtr"];
 _backpackLarge = ["NAF_Carryall_wtr","NAF_Bergen_wtr"];

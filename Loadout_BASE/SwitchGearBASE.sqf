@@ -6,10 +6,8 @@ Author: Brainless_Ben
 Description:
 To be included into prepPlayerLoadout function for the end switch case
 
-Empty case for when added
-case 00: {
-	#include "\lt_template_gear\Loadout_BASE\Camo\LT_camo_.sqf"
-};
+The cases are written by tools\update_weapon_params.bat, from the Number and Name lines at the top of every file in Loadout_BASE\Camo.
+Do not change them by hand. Case 0 is the customGear.sqf of the mission.
 */
 
 switch (_sideGear) do 

@@ -1,6 +1,8 @@
 /*
 	
 	File: LT_camo_ROK_Army_frog_SOG.sqf
+	Number: 8
+	Name: ROK Army Frog
 	Tijdperk: VN
 	Author: R.Hoods
 	
@@ -34,6 +36,7 @@ _helmHeli = ["vn_b_helmet_svh4_01_01"];
 
 _unifJet = ["vn_b_uniform_k2b_01_02"];
 _helmJet = ["vn_b_helmet_aph6_01_01"];
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["vn_b_pack_lw_01_m79_pl","vn_b_pack_lw_02_m1918_pl","vn_b_pack_lw_05_m1a1_pl"];
 _backpackLarge = ["vn_b_pack_lw_04_m1_garand_pl"];

@@ -1,6 +1,8 @@
 /*
 
 File: LT_camo_NLD90.sqf
+Number: 2
+Name: NLD 90 Woodland
 Author: Shiftysean		
 
 Description:
@@ -34,10 +36,11 @@ _helmHeli = ["H_PilotHelmetHeli_O"];
 
 _unifJet = ["NAF_U_PilotCoveralls_Support"];
 _helmJet = _helmHeli;
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["gm_dk_army_backpack_73_oli"];
 _backpackLarge = ["gm_ge_army_backpack_90_oli"];
 _backpackMedic = ["gm_dk_army_backpack_73_oli"];
-_backpackRadio = ["gm_ge_backpack_sem35_oli"];
+_backpackRadio = ["CUP_B_Kombat_Radio_Olive"];	// Not gm_ge_backpack_sem35_oli, that one weighs 13.5 kg empty
 
 //=====================================================================================

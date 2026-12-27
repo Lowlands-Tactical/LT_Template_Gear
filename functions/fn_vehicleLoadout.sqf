@@ -21,7 +21,7 @@ if (!isServer) exitWith {_return};
 
 // Set Variables
 _vehicle = param [0, objNull, [objNull]];
-_vehSide = param [1, _vehicle getVariable ["LT_veh_side","CIV"],[_vehicle getVariable ["LT_veh_side","CIV"]]];
+_vehSide = param [1, _vehicle getVariable ["LT_veh_side","WEST"],[_vehicle getVariable ["LT_veh_side","WEST"]]];
 _loadout = param [2, _vehicle getVariable["LT_veh_role","Custom"],[_vehicle getVariable["LT_veh_role","Custom"]]];
 _setRespawn = _vehicle getVariable ["LT_veh_setRepawn", 0];
 
@@ -67,6 +67,9 @@ switch (_loadout) do
 if (_check) then
 {
 	_missionPeriod = MissionSettings get "Period";
+
+	// First crate of the mission: build the crate tables. isNil runs it in one go, so crates that load at the same time wait for it
+	if (isNil "weaponCrates") then {isNil {[] call LT_fnc_crateTables}};
 	
 	_loadItemCrate = itemsCrates get _loadout;
 	if !(isNil "_loadItemCrate") then
@@ -108,6 +111,10 @@ if (_check) then
 							if (_typeBP != "none") then
 							{
 								_pack = _x;
+								// Some backpacks have their own standard content (SOG), empty them before they are filled
+								clearWeaponCargoGlobal _pack;
+								clearMagazineCargoGlobal _pack;
+								clearItemCargoGlobal _pack;
 								_items = (ItemsGear get _typeBP) get _missionPeriod;
 								_itemsAmt = (ItemsGear get _typeBP) get "Amount";
 								{
@@ -144,9 +151,9 @@ if (_check) then
 			_loadWeaponLaunch = (_loadWeaponCrate get _x) #1;	//BOOL
 			_loadWeaponAmt = (_loadWeaponCrate get _x) #2;		//SCALAR
 			_loadAmmoOnly = (_loadWeaponCrate get _x) #3;		//BOOL
-			_loadAmmoAmt = (_loadWeaponCrate get _x) #4;		//ARRAY
+			_loadAmmoAmt = +((_loadWeaponCrate get _x) #4);	//ARRAY copy, the resize below may not change the crate table
 			_loadGLAmmo = (_loadWeaponHash get "GLAmmo") #0;	//ARRAY
-			_loadGLAmmoAmt = (_loadWeaponCrate get _x) #4;		//ARRAY
+			_loadGLAmmoAmt = +((_loadWeaponCrate get _x) #4);	//ARRAY copy, separate from the magazines
 			_loadGLWpn = (_loadWeaponHash get "GLWeapon");		//ARRAY
 
 			//Resize ammo amount arrays
@@ -155,6 +162,13 @@ if (_check) then
 				_loadAmmoAmt resize [(count _loadAmmo),(_loadAmmoAmt #0)];
 			};
 			
+			// A disposable launcher has no ammo of its own, so an ammo crate gets loaded launchers instead
+			_disposableAmmo = false;
+			if (_loadWeaponLaunch) then
+			{
+				_disposableAmmo = [_loadWeaponAtt #0] call LT_fnc_isDisposable;
+			};
+
 			if (_loadAmmoOnly) then
 			{
 				if !(isNil "_loadGLAmmo") then
@@ -168,23 +182,30 @@ if (_check) then
 					}forEach _loadGLAmmo;
 				};
 				
+				if (_disposableAmmo) then
 				{
-					_vehicle addItemCargoGlobal [_x, _loadAmmoAmt select _forEachIndex];
-				}forEach _loadAmmo;
+					_vehicle addWeaponWithAttachmentsCargoGlobal [_loadWeaponAtt, _loadAmmoAmt #0];
+				}else
+				{
+					{
+						_vehicle addItemCargoGlobal [_x, _loadAmmoAmt select _forEachIndex];
+					}forEach _loadAmmo;
+				};
 			}else
 			{
 				if !(isNil "_loadGLWpn") then
 				{
 					if (_loadGLWpn #0) then
 					{
-						_vehicle addWeaponWithAttachmentsCargoGlobal [_loadGLWpn #1,2];
+						// Handheld grenade launcher, a classname without attachments
+						_vehicle addWeaponCargoGlobal [_loadGLWpn #1,2];
 					};
 				};
 				
 				if (_loadWeaponLaunch) then
 				{
 					_loadWeapon = selectRandom _loadWeapon;
-					_disposable = !(getNumber (configFile >> "CfgWeapons" >> _loadWeapon >> "magazineReloadTime") > 1);
+					_disposable = [_loadWeapon] call LT_fnc_isDisposable;
 					if (_disposable) then
 					{
 						_vehicle addWeaponWithAttachmentsCargoGlobal [_loadWeaponAtt,_loadWeaponAmt];

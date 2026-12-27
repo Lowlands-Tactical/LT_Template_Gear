@@ -1,6 +1,8 @@
 /*
 
 File: LT_camo_MACV.sqf
+Number: 9
+Name: MACV Olive
 Tijdperk: VN
 Author: PingWing
 
@@ -34,10 +36,11 @@ _helmHeli = ["vn_b_helmet_svh4_02_01", "vn_b_helmet_svh4_01_01", "vn_b_helmet_sv
 
 _unifJet = ["vn_b_uniform_k2b_01_01", "vn_b_uniform_k2b_01_02"];
 _helmJet = ["vn_b_helmet_aph6_02_02", "vn_b_helmet_aph6_02_05", "vn_b_helmet_aph6_02_03", "vn_b_helmet_aph6_02_04", "vn_b_helmet_aph6_02_01"];
+_unifSniper = ["U_B_T_Sniper_F"];
 
 _backpackSmall = ["vn_b_pack_01", "vn_b_pack_04"];
 _backpackLarge = ["vn_b_pack_01", "vn_b_pack_04"];
 _backpackMedic = ["vn_b_pack_01", "vn_b_pack_04"];
-_backpackRadio = ["vn_b_pack_01", "vn_b_pack_04"]
+_backpackRadio = ["vn_b_pack_01", "vn_b_pack_04"];
 
 //=====================================================================================
