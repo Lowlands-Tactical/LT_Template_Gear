@@ -255,6 +255,9 @@ _loadRole = TabletSettings get "ROLES";
     _mmg_Bipod = selectRandom ((_wMMG #2) #3);
     _tableMMG = [[(_wMMG #0) #0], [(_wMMG #1) #0], _mmg_Scope, _mmg_Bipod] call _fnc_wTableSP;
     _tableMMG set ["Att", [_mmg_Scope,_mmg_Bipod]];
+    // In the crates the MMG has a full belt in it, one round is only right for the launchers
+    _mmg_Mag = (_wMMG #1) #0;
+    (_tableMMG get "WithAtt") set [4, [_mmg_Mag, (getNumber (configFile >> "CfgMagazines" >> _mmg_Mag >> "count")) max 1]];
 
     // Define GL Ammo
     _glHand = (UnitWeapons get "GLHG") get _missionPeriod;

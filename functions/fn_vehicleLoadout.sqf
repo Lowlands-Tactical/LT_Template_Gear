@@ -111,6 +111,10 @@ if (_check) then
 							if (_typeBP != "none") then
 							{
 								_pack = _x;
+								// Some backpacks have their own standard content (SOG), empty them before they are filled
+								clearWeaponCargoGlobal _pack;
+								clearMagazineCargoGlobal _pack;
+								clearItemCargoGlobal _pack;
 								_items = (ItemsGear get _typeBP) get _missionPeriod;
 								_itemsAmt = (ItemsGear get _typeBP) get "Amount";
 								{
