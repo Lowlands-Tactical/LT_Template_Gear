@@ -135,6 +135,8 @@ _backpack = switch (_rolePack) do
 	case "mortarBase": {if (_mortarBag != "") then {_mortarBag} else {selectRandom (_packArr #0)}};
 	default {selectRandom (_packArr #0)};
 };
+// The bag of the lvdw is from NAF, without that mod (VN) he gets a normal backpack
+if ((_rolePack == "lvdw") && !(isClass (configFile >> "CfgVehicles" >> _backpack))) then {_backpack = selectRandom (_packArr #0);};
 _unit addBackpackGlobal _backpack;
 if (_rolePack == "lvdw") then {_unit ForceFlagTexture ((ItemsGear get "LVDW") #1);};
 clearAllItemsFromBackpack _unit;
@@ -197,6 +199,11 @@ if ((goggles _unit) == "") then {_unit addGoggles (selectRandom _goggles)};
 	if ((_linkAmt select _forEachIndex) == 1) then
 	{
 		_unit linkItem _x;
+		// Not every item fits in a slot (ACE_DAGR is a normal item), then it goes in the uniform
+		if ((_x != "") && !((toLowerANSI _x) IN ((assignedItems _unit) apply {toLowerANSI _x}))) then
+		{
+			(uniformContainer _unit) addItemCargoGlobal [_x, 1];
+		};
 	};
 }forEach _linkItems;
 

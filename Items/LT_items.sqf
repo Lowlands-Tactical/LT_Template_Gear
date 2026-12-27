@@ -17,7 +17,7 @@
 
 */
 
-private ["_misc", "_itemsLink", "_itemsRadio", "_itemsTrow", "_itemsTrowAmt", "_itemsSniper", "_itemsSniperAmt", "_itemsGL", "_medic", "_medicAmt", "_playerAmmo", "_singleUse", "_extraLoad", "_maxWeight", "_itemsExpl", "_itemsMines"];
+private ["_misc", "_itemsLink", "_itemsRadio", "_itemsTrow", "_itemsTrowAmt", "_itemsSniper", "_itemsSniperAmt", "_itemsGL", "_medic", "_medicAmt", "_hasSOG", "_playerAmmo", "_singleUse", "_extraLoad", "_maxWeight", "_itemsExpl", "_itemsMines"];
 
 // Name and class of every general item
 _misc =
@@ -122,6 +122,23 @@ _medicAmt=[
     [6,6,6,2,2,1,1,2,1],                        // (_medicAmt #4) every player (uniform): 6 medical items, PAK, cable ties, helmet cam
     [50,50,10,12,15,5,30,20,6,6,2,10,1,4]       // (_medicAmt #5) medic backpack
 ];
+// Without ACE medical (the mod ace_nomedical, used in VN) the ACE items do not exist. Then there are only first aid kits (#0) and
+// medikits (#13), the lists keep the same length and order
+if !(isClass (configFile >> "CfgWeapons" >> "ACE_fieldDressing")) then
+{
+    _hasSOG = isClass (configFile >> "CfgWeapons" >> "vn_b_item_firstaidkit");
+    _medic = _medic apply {""};
+    _medic set [0, ["FirstAidKit", "vn_b_item_firstaidkit"] select _hasSOG];
+    _medic set [13, ["Medikit", "vn_b_item_medikit_01"] select _hasSOG];
+    _medicAmt=[
+        [60,0,0,0,0,0,0,0,0,0,0,0,0,4], // (_medicAmt #0)
+        [30,0,0,0,0,0,0,0,0,0,0,0,0,2], // (_medicAmt #1)
+        [15,0,0,0,0,0,0,0,0,0,0,0,0,1], // (_medicAmt #2)
+        [8,0,0,0,0,0,0,0,0,0,0,0,0,1],  // (_medicAmt #3)
+        [4,0,0,0,0,0,0,2,1],            // (_medicAmt #4) every player (uniform): first aid kits, no medikit, cable ties, helmet cam
+        [15,0,0,0,0,0,0,0,0,0,0,0,0,1]  // (_medicAmt #5) medic backpack
+    ];
+};
 
 // Ammo every player carries. The crates have their own amounts (weaponCrates in XEH_postInit.sqf)
 // Lines with (max): the first one is always given, the others only as long as the player stays below _maxWeight
