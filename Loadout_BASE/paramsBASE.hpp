@@ -82,8 +82,8 @@
 #define LT_WPN_AR_T "Side default: BLU FN Minimi [NAF] | OPF Negev NG7 | IND Stoner 99 LMG","MX LSW","Negev NG7","Stoner 99 LMG","FN Minimi SPW","MX LSW (SF)","RPK","Vektor SS-77 Compact","Mk 48 Mod 1","M60E4","H&K G36V","FN Minimi [NAF]","Diemaco C7 LSW / LOAW (Black) [NAF]","MX LSW (Winter)"
 #define LT_WPN_MTR_V 0,1
 #define LT_WPN_MTR_T "Side default: Mk6 Mortar","Mk6 Mortar"
-#define LT_WPN_AT_V 0,1,2,3,4,5,6,7,8
-#define LT_WPN_AT_T "Side default: BLU Panzerfaust 3 [NAF] | OPF RPG-32 | IND PzF3","PzF3","RPG-32","MAAWS Mk4 Mod 0 (Green)","Panzerfaust 3 [NAF]","M72 LAW [NAF]","Mk153 SMAW (Black) [CUP]","M47 Dragon [CUP]","RPG-7V [CUP]"
+#define LT_WPN_AT_V 0,1,2,3,4,5,6,7,8,9
+#define LT_WPN_AT_T "Side default: BLU Panzerfaust 3 [NAF] | OPF RPG-32 | IND Panzerfaust 3 [CUP]","PzF3","RPG-32","MAAWS Mk4 Mod 0 (Green)","Panzerfaust 3 [NAF]","M72 LAW [NAF]","Mk153 SMAW (Black) [CUP]","M47 Dragon [CUP]","RPG-7V [CUP]","Panzerfaust 3 [CUP]"
 #define LT_WPN_AA_V 0,1,2,3,4
 #define LT_WPN_AA_T "Side default: BLU FIM-92 Stinger [CUP] | OPF Titan MPRL (Hex) | IND Titan MPRL (Geometric)","Titan MPRL (Olive)","Titan MPRL (Hex)","Titan MPRL (Geometric)","FIM-92 Stinger [CUP]"
 #define LT_WPN_MMG_V 0,1,2,3,4,5

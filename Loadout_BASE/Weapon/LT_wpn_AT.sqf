@@ -27,7 +27,7 @@
 //=====================================================================================
 
 [
-	[4, 2, 1],	// Default option per side: [WEST, EAST, GUER]. The numbers are the option numbers below, 0 is no default
+	[4, 2, 9],	// Default option per side: [WEST, EAST, GUER]. The numbers are the option numbers below, 0 is no default
 	[
 		[1, "PzF3",
 			[
@@ -83,6 +83,13 @@
 				["CUP_launch_RPG7V"],
 				["CUP_PG7VL_M", "CUP_OG7_M", "CUP_PG7VR_M"],
 				[[], [], [], [], ["CUP_optic_PGO7V3"]]
+			]
+		],
+		[9, "Panzerfaust 3 [CUP]",
+			[
+				["CUP_launch_PzF3"],
+				["CBA_FakeLauncherMagazine"],
+				[]
 			]
 		]
 	]
