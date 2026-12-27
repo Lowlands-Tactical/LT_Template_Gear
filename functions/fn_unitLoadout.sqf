@@ -21,6 +21,12 @@ _unitSide = param [1, "WEST", ["WEST"]];
 _unitRole = param [2, _unit getVariable ["LT_unit_role","custom"],[_unit getVariable ["LT_unit_role","custom"]]];
 _return = false;
 if !(local _unit) exitWith {_return};
+// Another machine can send this to a player who is still loading. His own LT_fnc_InitPostUnit gives the loadout when the tables are there
+if !(missionNamespace getVariable ["LT_gear_ready", false]) exitWith
+{
+	["unitLoadout",format ["Gear tables not ready yet, loadout of %1 skipped",name _unit],2] call LT_fnc_log;
+	_return
+};
 _timeStart = diag_tickTime;
 
 // Eject incorrect
