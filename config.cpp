@@ -84,6 +84,7 @@ class cfgFunctions
             file="\lt_template_gear\functions";
             class crateTables {};
             class initPostUnit {};
+            class isDisposable {};
             class resetMaxLoad {};
 			class unitLoadout {};
             class vehicleLoadout {};

@@ -147,7 +147,8 @@ _spareLauncher = [];
 
 // Unit link items
 _itemsLink = ItemsGear get "Link";
-_linkItems = _itemsLink get _missionPeriod;
+// A copy: the jtac puts the UAV terminal in this list, that may not end up in the shared list of the other roles
+_linkItems = +(_itemsLink get _missionPeriod);
 _nvgBool = (_gearUnits get "NVG")#0;
 
 _linkAmt = [0,1,1,0];
@@ -199,7 +200,7 @@ if ((goggles _unit) == "") then {_unit addGoggles (selectRandom _goggles)};
 	};
 }forEach _linkItems;
 
-// Radios of the unit: the role decides which radios he gets (Items\LT_roles.sqf), the group (callsign) decides the channels and if there is a crew radio
+// Radios of the unit: the role decides which radios he gets (Items\LT_roles.sqf), the group (callsign) decides the channels
 _itemsRadios = (ItemsGear get "Radio") get _missionPeriod;
 _radioPreset = [_unit, _unitSide, _unitRole] call LT_fnc_radioPreset;
 _radioLong = (("long" IN _roleRadios) || ((_radioPreset param [2, 0]) > 0));
@@ -307,11 +308,13 @@ if (_unitSpecial) then
 			case "MAT":
 			{
 				_weaponSP = selectRandom _weaponSP;
-				_disposable = !(getNumber (configFile >> "CfgWeapons" >> _weaponSP >> "magazineReloadTime") > 1);
+				_disposable = [_weaponSP] call LT_fnc_isDisposable;
 				if (_disposable) then
 				{
 					_spareLauncher = _weaponAttSP;
 					for "_i" from 1 to (_playerAmmo get (["disposableAT", "disposableAA"] select (_roleExtra == "AA"))) do {_spares pushBack [_weaponSP, true];};
+					// A launcher of the singleUse list has a real rocket, it is loaded when the launcher is added
+					if (_weaponSP IN (LT_items get "singleUse")) then {(backpackContainer _unit) addItemCargoGlobal [_ammoSP #0, 1];};
 					_unit addWeapon _weaponSP;
 				}else
 				{

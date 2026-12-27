@@ -16,8 +16,8 @@
 	  clothing     = clothing of the camo set: "Default", "Medic", "Vehicle", "Pilot", "AirCrew", "Jet", "Sniper"
 	  role items   = where the items of the role go: "vest", "uniform", "backpack", "" is no role items. The items are in ItemsGear (XEH_preInit.sqf)
 	  traits       = "engineer", "explosiveSpecialist", "medic", "UAVHacker"
-	  radios       = "long" is the long range radio (152), "crew" is the crew radio (117F, only in groups that use one). Everybody gets the short range radio (343)
-	                 The role decides the radios, the group decides the channels (LT_fnc_radioPreset in LT_Template_Base)
+	  radios       = "long" is the long range radio (152), "crew" is the crew radio (117F). Everybody gets the short range radio (343)
+	                 The role decides the radios, the group only decides the channels (LT_fnc_radioPreset in LT_Template_Base)
 
 	A new role also has to be in the ROLES list of LT_Template_Base (XEH_PreInit.sqf, always at the end) and in the Eden attribute (cfg3DEN.hpp).
 	A role that is in only one of the lists is an error in the RPT.

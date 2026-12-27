@@ -162,7 +162,7 @@ if (_check) then
 			_disposableAmmo = false;
 			if (_loadWeaponLaunch) then
 			{
-				_disposableAmmo = !(getNumber (configFile >> "CfgWeapons" >> (_loadWeaponAtt #0) >> "magazineReloadTime") > 1);
+				_disposableAmmo = [_loadWeaponAtt #0] call LT_fnc_isDisposable;
 			};
 
 			if (_loadAmmoOnly) then
@@ -201,7 +201,7 @@ if (_check) then
 				if (_loadWeaponLaunch) then
 				{
 					_loadWeapon = selectRandom _loadWeapon;
-					_disposable = !(getNumber (configFile >> "CfgWeapons" >> _loadWeapon >> "magazineReloadTime") > 1);
+					_disposable = [_loadWeapon] call LT_fnc_isDisposable;
 					if (_disposable) then
 					{
 						_vehicle addWeaponWithAttachmentsCargoGlobal [_loadWeaponAtt,_loadWeaponAmt];

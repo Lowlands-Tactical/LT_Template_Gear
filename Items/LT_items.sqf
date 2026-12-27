@@ -10,14 +10,14 @@
 	New code uses the names: (LT_items get "misc") get "rangeCard".
 
 	Returns:
-	HashMap with the keys misc, miscList, link, radio, throw, throwAmt, sniper, sniperAmt, gl, medic, medicAmt, playerAmmo, extraLoad, maxWeight, expl, mines
+	HashMap with the keys misc, miscList, link, radio, throw, throwAmt, sniper, sniperAmt, gl, medic, medicAmt, playerAmmo, singleUse, extraLoad, maxWeight, expl, mines
 
 	Example:
 	LT_items = call compile preprocessFileLineNumbers "\lt_template_gear\Items\LT_items.sqf";
 
 */
 
-private ["_misc", "_itemsLink", "_itemsRadio", "_itemsTrow", "_itemsTrowAmt", "_itemsSniper", "_itemsSniperAmt", "_itemsGL", "_medic", "_medicAmt", "_playerAmmo", "_extraLoad", "_maxWeight", "_itemsExpl", "_itemsMines"];
+private ["_misc", "_itemsLink", "_itemsRadio", "_itemsTrow", "_itemsTrowAmt", "_itemsSniper", "_itemsSniperAmt", "_itemsGL", "_medic", "_medicAmt", "_playerAmmo", "_singleUse", "_extraLoad", "_maxWeight", "_itemsExpl", "_itemsMines"];
 
 // Name and class of every general item
 _misc =
@@ -139,6 +139,10 @@ _playerAmmo =
 	["gl",			[10, 3, 2, 2]]	// Grenade launcher, same order as the GL shells
 ];
 
+// Launchers that can be fired once, but do not show that in their config. Players and crates get loaded launchers instead of loose rockets.
+// CBA disposable launchers are found automatically (LT_fnc_isDisposable). The class name has to be written exactly like in the weapon file
+_singleUse = ["vn_m72"];
+
 // Free space on top of the loadout of a player: [uniform, vest, backpack]. A rifle magazine takes about 8 to 10
 _extraLoad = [50, 100, 400];
 
@@ -173,6 +177,7 @@ createHashMapFromArray
 	["medic",		_medic],
 	["medicAmt",	_medicAmt],
 	["playerAmmo",	createHashMapFromArray _playerAmmo],
+	["singleUse",	_singleUse],
 	["extraLoad",	_extraLoad],
 	["maxWeight",	_maxWeight],
 	["expl",		_itemsExpl],
