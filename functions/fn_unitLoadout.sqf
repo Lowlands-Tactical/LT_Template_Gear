@@ -141,8 +141,6 @@ _backpack = switch (_rolePack) do
 	case "mortarBase": {if (_mortarBag != "") then {_mortarBag} else {selectRandom (_packArr #0)}};
 	default {selectRandom (_packArr #0)};
 };
-// The bag of the lvdw is from NAF, without that mod (VN) he gets a normal backpack
-if ((_rolePack == "lvdw") && !(isClass (configFile >> "CfgVehicles" >> _backpack))) then {_backpack = selectRandom (_packArr #0);};
 _unit addBackpackGlobal _backpack;
 if (_rolePack == "lvdw") then {_unit ForceFlagTexture ((ItemsGear get "LVDW") #1);};
 // Head ornament of the lvdw (LT_Template_Base). Another role takes it off again

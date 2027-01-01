@@ -120,7 +120,7 @@ ItemsGear= createHashMapFromArray [
         ["GM",["V_Rangemaster_belt","gm_backpack_rs9_parachute"]],
         ["VN",["V_Rangemaster_belt","vn_b_pack_t10_01"]]
     ]],
-    ["LVDW",[["NAF_Digbag_extra","NAF_BigDigBag_extra"],"\lt_template_base\Logos\lvdwcamo.paa"]],
+    ["LVDW",[["LT_LVDW_DigBag","LT_LVDW_BigDigBag"],"\lt_template_base\Logos\lvdwcamo.paa"]],
     ["Link",createHashMapFromArray[
         ["BASE",    (_itemsLink #0)],
         ["GM",      (_itemsLink #1)],
