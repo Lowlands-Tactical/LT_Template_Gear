@@ -145,6 +145,11 @@ _backpack = switch (_rolePack) do
 if ((_rolePack == "lvdw") && !(isClass (configFile >> "CfgVehicles" >> _backpack))) then {_backpack = selectRandom (_packArr #0);};
 _unit addBackpackGlobal _backpack;
 if (_rolePack == "lvdw") then {_unit ForceFlagTexture ((ItemsGear get "LVDW") #1);};
+// Head ornament of the lvdw (LT_Template_Base). Another role takes it off again
+if ((_rolePack == "lvdw") || !(isNull (_unit getVariable ["LT_lvdw_ornament", objNull]))) then
+{
+	[_unit, (_rolePack == "lvdw")] remoteExecCall ["LT_fnc_lvdwOrnament", 2];
+};
 clearAllItemsFromBackpack _unit;
 
 // Ammo amounts per player, see Items\LT_items.sqf
